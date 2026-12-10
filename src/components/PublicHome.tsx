@@ -7,6 +7,7 @@ import { useStore } from "@/lib/store";
 import { daysLabel, inr, normalizePhone, planSaving, telLink, time12, waLink } from "@/lib/utils";
 import { Icon } from "./icons";
 import { HeroVideo, MediaTile } from "./MediaTile";
+import { SoundLayer } from "./SoundLayer";
 import { Button, ExtLink, Field, LangToggle, Logo, cx, inputCls } from "./ui";
 
 const wrap = "px-4 sm:px-8 lg:px-14";
@@ -255,7 +256,8 @@ export default function PublicHome() {
         <Link href="/admin/login" className="text-gold">{gu ? "એડમિન લૉગિન" : "Admin login"}</Link>
       </footer>
 
-      <nav aria-label="Quick contact" className="fixed inset-x-0 bottom-0 z-40 flex gap-2 bg-ink/95 px-3 pb-[max(14px,env(safe-area-inset-bottom))] pt-2.5 md:hidden">
+      <SoundLayer gu={gu} />
+      <nav aria-label="Quick contact" className="fixed inset-x-0 bottom-0 z-40 flex gap-2 bg-ink/95 pl-3 pr-[72px] pb-[max(14px,env(safe-area-inset-bottom))] pt-2.5 md:hidden">
         <ExtLink kind="wa" href={hello} className="min-h-12 flex-[2] rounded-xl text-[16px]"><Icon name="wa" size={18} strokeWidth={2.2} />{gu ? "DMatrix નો સંપર્ક કરો" : "Contact DMatrix"}</ExtLink>
         <a href={telLink(st.studioPhone)} aria-label={gu ? "કૉલ" : "Call"} className="inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-xl border border-line-2 bg-panel font-bold"><Icon name="phone" size={16} />{gu ? "કૉલ" : "Call"}</a>
       </nav>

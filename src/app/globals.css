@@ -190,3 +190,15 @@ input[type="time"]::-webkit-date-and-time-value {
   .dl *, .dl-label { animation: none !important; }
   .dl { animation: dl-fade 1.6s ease-in-out infinite alternate; }
 }
+
+/* ---------- Landing page sound button (components/SoundLayer.tsx) ---------- */
+.beat-bar { height: 4px; animation: beat-bar 0.52s ease-in-out infinite alternate; }
+@keyframes beat-bar { from { height: 4px; } to { height: 16px; } }
+.beat-nudge { animation: beat-nudge 2.4s ease-in-out infinite; }
+@keyframes beat-nudge { 0%, 70%, 100% { transform: scale(1); } 80% { transform: scale(1.08); } 90% { transform: scale(0.98); } }
+@media (prefers-reduced-motion: reduce) {
+  .beat-bar, .beat-nudge { animation: none; }
+  .beat-bar { height: 10px; }
+}
+.beat-hint { animation: beat-hint 0.35s ease-out both; }
+@keyframes beat-hint { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
