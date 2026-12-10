@@ -25,8 +25,8 @@ export function SignupQRButton({ className }: { className?: string }) {
   }, [open, qr]);
 
   const message = gu
-    ? `DMatrix માં તમારી પ્રોફાઇલ બનાવો (1 મિનિટ): ${url}`
-    : `Set up your DMatrix student profile (takes 1 minute): ${url}`;
+    ? `DMatrix ડાન્સ એકેડમીમાં જોડાઓ (1 મિનિટ): ${url}`
+    : `Join DMatrix Dance Academy (takes 1 minute): ${url}`;
 
   async function share() {
     try {
@@ -64,7 +64,7 @@ export function SignupQRButton({ className }: { className?: string }) {
           </button>
           <div className="rounded-2xl bg-ink px-4 py-2"><Logo size={44} /></div>
           <h2 className="text-center font-display text-[26px] font-extrabold leading-tight sm:text-4xl">
-            {gu ? "સ્કેન કરો અને પ્રોફાઇલ બનાવો" : "Scan to set up your profile"}
+            {gu ? "DMatrix માં જોડાવા સ્કેન કરો" : "Scan to join DMatrix"}
           </h2>
           {qr ? (
             // eslint-disable-next-line @next/next/no-img-element -- generated data URL

@@ -105,7 +105,7 @@ export default function PublicHome() {
           </p>
           <div className="flex flex-wrap gap-2.5">
             <a href="#join" className="inline-flex min-h-13 items-center rounded-xl bg-gold px-6 font-extrabold text-ink">{gu ? "ફ્રી ટ્રાયલ બુક કરો" : "Book a free trial"}</a>
-            <a href={hello} target="_blank" rel="noopener noreferrer" className="hidden min-h-13 md:inline-flex items-center gap-2 rounded-xl bg-wa px-5 font-extrabold text-ink"><Icon name="wa" size={18} strokeWidth={2.2} />{gu ? "WhatsApp પર વાત કરો" : "Chat on WhatsApp"}</a>
+            <a href={hello} target="_blank" rel="noopener noreferrer" className="hidden min-h-13 md:inline-flex items-center gap-2 rounded-xl bg-wa px-5 font-extrabold text-ink"><Icon name="wa" size={18} strokeWidth={2.2} />{gu ? "DMatrix નો સંપર્ક કરો" : "Contact DMatrix"}</a>
             <a href="#moments" className="inline-flex min-h-13 items-center rounded-xl border border-line-2 bg-ink/60 px-5 font-bold">{gu ? "અમારી યાદો જુઓ" : "Watch our moments"}</a>
           </div>
         </div>
@@ -206,7 +206,7 @@ export default function PublicHome() {
           <input aria-label={gu ? "તમારું નામ" : "Your name"} placeholder={gu ? "તમારું નામ" : "Your name"} value={event.name} onChange={(e) => setEvent({ ...event, name: e.target.value })} className={cx(inputCls, "border-white bg-white text-ink placeholder:text-zinc-500")} />
           <input aria-label="WhatsApp" placeholder={gu ? "WhatsApp નંબર" : "WhatsApp number"} inputMode="tel" value={event.phone} onChange={(e) => setEvent({ ...event, phone: e.target.value })} className={cx(inputCls, "border-white bg-white text-ink placeholder:text-zinc-500")} />
           <input aria-label={gu ? "વિગત" : "Details"} placeholder={gu ? "શું, ક્યારે, ક્યાં?" : "What, when and where?"} value={event.details} onChange={(e) => setEvent({ ...event, details: e.target.value })} className={cx(inputCls, "border-white bg-white text-ink placeholder:text-zinc-500")} />
-          <Button kind="dark" type="submit" className="min-h-12"><Icon name="wa" size={16} strokeWidth={2.2} />{gu ? "WhatsApp પર મોકલો" : "Send on WhatsApp"}</Button>
+          <Button kind="dark" type="submit" className="min-h-12"><Icon name="wa" size={16} strokeWidth={2.2} />{gu ? "DMatrix ને મોકલો" : "Send to DMatrix"}</Button>
           {err === "event" && <p role="alert" className="text-sm font-semibold md:col-span-4">{gu ? "નામ અને 10 અંકનો નંબર લખો." : "Please add your name and a 10-digit number."}</p>}
           {sent === "event" && <p role="status" className="text-sm font-semibold md:col-span-4">{gu ? "WhatsApp ખુલ્યું? ત્યાં મોકલો દબાવો." : "WhatsApp opened? Press send there and we'll reply soon."}</p>}
         </form>
@@ -228,7 +228,7 @@ export default function PublicHome() {
             </select>
           </Field>
           <Field label={gu ? "મેસેજ (વૈકલ્પિક)" : "Message (optional)"}><textarea className={cx(inputCls, "min-h-20 py-2.5")} value={join.msg} onChange={(e) => setJoin({ ...join, msg: e.target.value })} placeholder={gu ? "ઉંમર, સમય, પ્રશ્ન..." : "Age, preferred time, any question..."} /></Field>
-          <button type="submit" className="inline-flex min-h-13 items-center justify-center gap-2 rounded-xl bg-wa px-5 text-[17px] font-extrabold text-ink"><Icon name="wa" size={20} strokeWidth={2.2} />{gu ? "WhatsApp પર મોકલો" : "Send on WhatsApp"}</button>
+          <button type="submit" className="inline-flex min-h-13 items-center justify-center gap-2 rounded-xl bg-wa px-5 text-[17px] font-extrabold text-ink"><Icon name="wa" size={20} strokeWidth={2.2} />{gu ? "DMatrix ને મોકલો" : "Send to DMatrix"}</button>
           {err === "join" && <p role="alert" className="text-sm font-semibold text-[#ff8fa3]">{gu ? "નામ અને 10 અંકનો નંબર લખો." : "Please add your name and a 10-digit number."}</p>}
           {sent === "join" && <p role="status" className="text-sm font-semibold text-[#6ee7b7]">{gu ? "WhatsApp ખુલ્યું? ત્યાં મોકલો દબાવો." : "WhatsApp opened? Press send there and we'll reply soon."}</p>}
         </form>
@@ -256,10 +256,10 @@ export default function PublicHome() {
       </footer>
 
       <nav aria-label="Quick contact" className="fixed inset-x-0 bottom-0 z-40 flex gap-2 bg-ink/95 px-3 pb-[max(14px,env(safe-area-inset-bottom))] pt-2.5 md:hidden">
-        <ExtLink kind="wa" href={hello} className="min-h-12 flex-[2] rounded-xl text-[16px]"><Icon name="wa" size={18} strokeWidth={2.2} />{gu ? "WhatsApp પર સંપર્ક" : "Contact on WhatsApp"}</ExtLink>
+        <ExtLink kind="wa" href={hello} className="min-h-12 flex-[2] rounded-xl text-[16px]"><Icon name="wa" size={18} strokeWidth={2.2} />{gu ? "DMatrix નો સંપર્ક કરો" : "Contact DMatrix"}</ExtLink>
         <a href={telLink(st.studioPhone)} aria-label={gu ? "કૉલ" : "Call"} className="inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-xl border border-line-2 bg-panel font-bold"><Icon name="phone" size={16} />{gu ? "કૉલ" : "Call"}</a>
       </nav>
-      <a href={hello} target="_blank" rel="noopener noreferrer" aria-label={gu ? "WhatsApp પર સંપર્ક" : "Contact on WhatsApp"} className="fixed bottom-6 right-6 z-40 hidden items-center gap-2 rounded-full bg-wa px-5 py-3.5 font-extrabold text-ink shadow-lg shadow-black/40 md:inline-flex"><Icon name="wa" size={20} strokeWidth={2.2} />{gu ? "WhatsApp પર સંપર્ક" : "Contact on WhatsApp"}</a>
+      <a href={hello} target="_blank" rel="noopener noreferrer" aria-label={gu ? "DMatrix નો સંપર્ક કરો" : "Contact DMatrix"} className="fixed bottom-6 right-6 z-40 hidden items-center gap-2 rounded-full bg-wa px-5 py-3.5 font-extrabold text-ink shadow-lg shadow-black/40 md:inline-flex"><Icon name="wa" size={20} strokeWidth={2.2} />{gu ? "DMatrix નો સંપર્ક કરો" : "Contact DMatrix"}</a>
     </div>
   );
 }

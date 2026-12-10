@@ -12,12 +12,17 @@ import { daysLabel, normalizePhone, time12, waLink } from "@/lib/utils";
 type Result = { kind: "ok"; token: string } | { kind: "exists" } | null;
 
 /** Shrinks a camera photo to a 512px square JPEG (about 50 KB) before upload. */
-async function squareJpeg(file: File): Promise<Blob> {
-  const bmp = await createImageBitmap(file);
+async function squareJpeg(file: Blob, flip = false): Promise<Blob> {
+  const bmp = await createImageBitmap(file, { imageOrientation: "from-image" });
   const side = Math.min(bmp.width, bmp.height);
   const c = document.createElement("canvas");
   c.width = c.height = 512;
-  c.getContext("2d")!.drawImage(bmp, (bmp.width - side) / 2, (bmp.height - side) / 2, side, side, 0, 0, 512, 512);
+  const ctx = c.getContext("2d")!;
+  if (flip) {
+    ctx.translate(512, 0);
+    ctx.scale(-1, 1);
+  }
+  ctx.drawImage(bmp, (bmp.width - side) / 2, (bmp.height - side) / 2, side, side, 0, 0, 512, 512);
   return new Promise((ok, fail) => c.toBlob((b) => (b ? ok(b) : fail(new Error("photo"))), "image/jpeg", 0.82));
 }
 
@@ -41,6 +46,12 @@ export default function JoinForm() {
 
   const programs = db.programs.filter((p) => db.batches.some((b) => b.programId === p.id && b.visible && b.start));
   const batches = db.batches.filter((b) => b.programId === programId && b.visible && b.start);
+
+  async function flipPhoto() {
+    if (!photo) return;
+    const blob = await squareJpeg(photo.blob, true);
+    setPhoto({ blob, url: URL.createObjectURL(blob) });
+  }
 
   async function pickPhoto(f?: File) {
     if (!f) return;
@@ -108,7 +119,7 @@ export default function JoinForm() {
           </Link>
         )}
         <a href={waLink(db.settings.studioPhone)} target="_blank" rel="noopener noreferrer" className="text-sm font-bold text-gold">
-          {gu ? "સ્ટુડિયોને WhatsApp કરો" : "WhatsApp the studio"}
+          {gu ? "DMatrix નો સંપર્ક કરો" : "Contact DMatrix"}
         </a>
       </div>
     );
@@ -122,8 +133,8 @@ export default function JoinForm() {
           <LangToggle />
         </div>
         <div>
-          <h1 className="font-display text-[28px] font-extrabold leading-tight">{gu ? "તમારી DMatrix પ્રોફાઇલ" : "Your DMatrix profile"}</h1>
-          <p className="mt-1 text-[15px] text-muted">{gu ? "એક મિનિટ લાગશે. ફક્ત હાલના વિદ્યાર્થીઓ માટે." : "Takes one minute. For students already coming to class."}</p>
+          <h1 className="font-display text-[28px] font-extrabold leading-tight">{gu ? "DMatrix માં જોડાઓ" : "Join DMatrix"}</h1>
+          <p className="mt-1 text-[15px] text-muted">{gu ? "નવા અને હાલના બધા વિદ્યાર્થીઓ માટે. એક મિનિટ લાગશે." : "For new and current students. Takes one minute."}</p>
         </div>
 
         <button type="button" onClick={() => fileRef.current?.click()} className="flex items-center gap-4 rounded-2xl border border-line bg-panel p-4 text-left">
@@ -135,10 +146,15 @@ export default function JoinForm() {
           )}
           <span>
             <span className="block font-bold">{photo ? (gu ? "ફોટો બદલો" : "Change photo") : gu ? "પ્રોફાઇલ ફોટો લો" : "Take a profile photo"}</span>
-            <span className="text-sm text-muted">{gu ? "સેલ્ફી ચાલશે" : "A selfie is perfect"}</span>
+            <span className="text-sm text-muted">{gu ? "સેલ્ફી સૌથી સારી. ગેલેરીમાંથી પણ પસંદ કરી શકો." : "A selfie is perfect. You can also pick one from your gallery."}</span>
           </span>
         </button>
-        <input ref={fileRef} type="file" accept="image/*" capture="user" className="hidden" onChange={(e) => pickPhoto(e.target.files?.[0])} />
+        {photo && (
+          <button type="button" onClick={flipPhoto} className="-mt-3 self-start text-sm font-bold text-gold">
+            {gu ? "ફોટો ઊંધો લાગે છે? ફેરવો" : "Photo looks mirrored? Flip it"}
+          </button>
+        )}
+        <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={(e) => pickPhoto(e.target.files?.[0])} />
 
         <Field label={gu ? "પૂરું નામ" : "Full name"}>
           <input className={inputCls} value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" placeholder={gu ? "તમારું નામ" : "Your name"} />

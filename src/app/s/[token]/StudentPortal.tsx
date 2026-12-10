@@ -5,7 +5,7 @@ import { Icon } from "@/components/icons";
 import { Badge, Card, ExtLink, FeeBadge, H2, LangToggle, Logo } from "@/components/ui";
 import { useLang } from "@/lib/i18n";
 import { useStore } from "@/lib/store";
-import { methodLabel, batchLong, batchOf, feeState, inr, monthKey, monthName, planSaving, shortDate, upiLink, waLink } from "@/lib/utils";
+import { methodLabel, batchLong, batchOf, feeState, inr, monthKey, monthName, planSaving, prettyPhone, shortDate, telLink, upiLink, waLink } from "@/lib/utils";
 
 export default function StudentPortal({ token }: { token: string }) {
   const { lang } = useLang();
@@ -29,7 +29,10 @@ export default function StudentPortal({ token }: { token: string }) {
   const use3 = months === 3 && fee3 > 0;
   const amount = use3 ? fee3 : (s?.monthlyFee ?? 0);
   const note = s ? `DMatrix ${use3 ? "3 months from " : ""}${monthName(month, "en", true)} ${s.name}` : "";
+  const [payBy, setPayBy] = useState<"phonepe" | "cash">("phonepe");
   const upi = s ? upiLink(db.settings.upiId, db.settings.payeeName, amount, note) : "";
+  // Opens PhonePe directly; a plain upi:// link can open WhatsApp or another default UPI app.
+  const phonepe = upi.replace(/^upi:\/\/pay/, "phonepe://pay");
   const [qr, setQr] = useState<string>("");
 
   useEffect(() => {
@@ -45,7 +48,7 @@ export default function StudentPortal({ token }: { token: string }) {
         <Logo size={72} />
         <h1 className="font-display text-2xl font-extrabold">{gu ? "લિંક મળી નથી" : "Link not found"}</h1>
         <p className="text-muted">{gu ? "કૃપા કરીને સ્ટુડિયો પાસેથી નવી લિંક મંગાવો." : "Please ask the studio to send you a new link."}</p>
-        <ExtLink kind="wa" className="rounded-xl" href={waLink(db.settings.studioPhone)}><Icon name="wa" size={16} strokeWidth={2.2} />{gu ? "સ્ટુડિયોને WhatsApp કરો" : "WhatsApp the studio"}</ExtLink>
+        <ExtLink kind="wa" className="rounded-xl" href={waLink(db.settings.studioPhone)}><Icon name="wa" size={16} strokeWidth={2.2} />{gu ? "DMatrix નો સંપર્ક કરો" : "Contact DMatrix"}</ExtLink>
       </div>
     );
   }
@@ -94,29 +97,41 @@ export default function StudentPortal({ token }: { token: string }) {
                     </button>
                   </div>
                 )}
-                <a href={upi} className="inline-flex min-h-13 items-center justify-center rounded-xl bg-gold text-base font-extrabold text-ink">
-                  {gu ? `${inr(amount)} UPI થી ચૂકવો` : `Pay ${inr(amount)} with UPI`}
-                </a>
-                <div className="grid grid-cols-3 gap-2">
-                  {["GPay", "PhonePe", "Paytm"].map((app) => (
-                    <a key={app} href={upi} className="inline-flex min-h-11 items-center justify-center rounded-xl bg-white text-sm font-bold text-ink">{app}</a>
+                <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label={gu ? "કેવી રીતે ચૂકવશો?" : "How will you pay?"}>
+                  {(["phonepe", "cash"] as const).map((m) => (
+                    <button key={m} type="button" role="radio" aria-checked={payBy === m} onClick={() => setPayBy(m)} className={`min-h-12 rounded-xl border text-[15px] font-bold ${payBy === m ? "border-gold bg-gold text-ink" : "border-line-2"}`}>
+                      {m === "phonepe" ? "PhonePe" : gu ? "રોકડ" : "Cash"}
+                    </button>
                   ))}
                 </div>
-                <div className="flex items-center gap-3.5 rounded-xl bg-ink p-3">
-                  {qr ? (
-                    // eslint-disable-next-line @next/next/no-img-element -- generated data URL
-                    <img src={qr} alt={gu ? "UPI QR કોડ" : "UPI QR code"} width={96} height={96} className="size-24 shrink-0 rounded-lg" />
-                  ) : (
-                    <div className="size-24 shrink-0 rounded-lg bg-white" aria-hidden="true" />
-                  )}
-                  <p className="text-[13px] leading-relaxed text-soft">
-                    {gu ? "કોઈપણ UPI એપથી સ્કેન કરો" : "Scan with any UPI app"}
-                    <br />
-                    <span className="text-muted">{db.settings.upiId}</span>
-                  </p>
-                </div>
+                {payBy === "phonepe" ? (
+                  <>
+                    <div className="flex flex-col items-center gap-2 rounded-xl bg-white p-4 text-ink">
+                      {qr ? (
+                        // eslint-disable-next-line @next/next/no-img-element -- generated data URL
+                        <img src={qr} alt={gu ? "PhonePe / UPI QR કોડ" : "PhonePe / UPI QR code"} width={220} height={220} className="size-[220px]" />
+                      ) : (
+                        <div className="size-[220px] rounded-lg bg-zinc-100" aria-hidden="true" />
+                      )}
+                      <p className="text-center text-sm font-semibold">{gu ? `PhonePe થી સ્કેન કરો · ${inr(amount)}` : `Scan in PhonePe · ${inr(amount)}`}</p>
+                      <p className="text-xs text-zinc-500">{db.settings.upiId}</p>
+                    </div>
+                    <a href={phonepe} className="inline-flex min-h-13 items-center justify-center rounded-xl bg-[#5f259f] text-base font-extrabold text-white">
+                      {gu ? `PhonePe માં ${inr(amount)} ચૂકવો` : `Pay ${inr(amount)} in PhonePe`}
+                    </a>
+                    <p className="text-center text-xs text-muted">{gu ? "બીજા ફોનથી ખોલ્યું હોય તો ઉપરનો QR સ્કેન કરો." : "On another device? Scan the QR above with PhonePe."}</p>
+                  </>
+                ) : (
+                  <div className="flex flex-col gap-2.5 rounded-xl bg-ink p-4">
+                    <p className="text-[15px] font-semibold">{gu ? `ક્લાસમાં ${inr(amount)} રોકડ આપો.` : `Pay ${inr(amount)} in cash at class.`}</p>
+                    <p className="text-sm text-muted">{gu ? "પ્રશ્ન હોય તો DMatrix નો સંપર્ક કરો:" : "Questions? Contact DMatrix:"}</p>
+                    <a href={telLink(db.settings.studioPhone)} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-line-2 font-bold">
+                      <Icon name="phone" size={16} />{prettyPhone(db.settings.studioPhone)}
+                    </a>
+                  </div>
+                )}
                 <a href={waLink(db.settings.studioPhone, paidMsg)} target="_blank" rel="noopener noreferrer" className="text-center text-sm font-semibold text-gold">
-                  {gu ? "ચૂકવી દીધું? WhatsApp પર સ્ક્રીનશૉટ મોકલો" : "Already paid? Send the screenshot on WhatsApp"}
+                  {gu ? "ચૂકવી દીધું? DMatrix ને સ્ક્રીનશૉટ મોકલો" : "Already paid? Send the screenshot to DMatrix"}
                 </a>
               </>
             ) : (
@@ -132,7 +147,7 @@ export default function StudentPortal({ token }: { token: string }) {
                 <Badge kind="off">{inr(s.monthlyFee)} / {gu ? "મહિનો" : "month"}</Badge>
                 <Badge kind="off">{gu ? `દર મહિને ${s.dueDay} તારીખે` : `Due on the ${s.dueDay}th`}</Badge>
               </div>
-              <ExtLink kind="wa" className="rounded-xl" href={waLink(db.settings.studioPhone)}><Icon name="wa" size={16} strokeWidth={2.2} />{gu ? "સ્ટુડિયોને WhatsApp કરો" : "WhatsApp the studio"}</ExtLink>
+              <ExtLink kind="wa" className="rounded-xl" href={waLink(db.settings.studioPhone)}><Icon name="wa" size={16} strokeWidth={2.2} />{gu ? "DMatrix નો સંપર્ક કરો" : "Contact DMatrix"}</ExtLink>
             </Card>
             <Card>
               <H2>{gu ? "ચૂકવણી ઇતિહાસ" : "Payment history"}</H2>
