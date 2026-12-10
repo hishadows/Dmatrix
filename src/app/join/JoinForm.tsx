@@ -8,6 +8,7 @@ import { useStore } from "@/lib/store";
 import { supabase } from "@/lib/supabase";
 import type { AgeGroup } from "@/lib/types";
 import { daysLabel, normalizePhone, time12, waLink } from "@/lib/utils";
+import { DanceLoader, MiniDancer } from "@/components/DanceLoader";
 
 type Result = { kind: "ok"; token: string } | { kind: "exists" } | null;
 
@@ -182,7 +183,7 @@ export default function JoinForm() {
 
         <div className="flex flex-col gap-2">
           <p className="text-[13px] font-medium text-soft">{gu ? "તમારો ક્લાસ" : "Your class"} *</p>
-          {!ready && <p className="text-sm text-muted">Loading…</p>}
+          {!ready && <DanceLoader size={52} className="py-2" label={gu ? "ક્લાસ લાવી રહ્યા છીએ…" : "Getting classes…"} />}
           <div className="flex flex-wrap gap-2">
             {programs.map((p) => (
               <Chip key={p.id} on={programId === p.id} onClick={() => { setProgramId(p.id); setBatchId(db.batches.find((b) => b.programId === p.id && b.visible && b.start)?.id ?? ""); }}>
@@ -208,7 +209,7 @@ export default function JoinForm() {
 
         {error && <p role="alert" className="text-sm font-semibold text-[#ff8fa3]">{error}</p>}
         <button type="submit" disabled={busy} className="inline-flex min-h-13 items-center justify-center rounded-xl bg-gold text-[17px] font-extrabold text-ink disabled:opacity-60">
-          {busy ? (gu ? "સાચવી રહ્યા છીએ…" : "Saving…") : gu ? "પ્રોફાઇલ સાચવો" : "Save my profile"}
+          {busy ? <><MiniDancer className="mr-2 text-ink" />{gu ? "સાચવી રહ્યા છીએ…" : "Saving…"}</> : gu ? "પ્રોફાઇલ સાચવો" : "Save my profile"}
         </button>
         <p className="text-center text-xs text-muted">{gu ? "તમારો ફોટો અને નંબર ફક્ત સ્ટુડિયો જોઈ શકે છે." : "Only the studio can see your photo and number."}</p>
       </form>

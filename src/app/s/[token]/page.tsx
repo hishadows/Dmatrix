@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import StudentPortal from "./StudentPortal";
+import { DanceLoader } from "@/components/DanceLoader";
 
 export const metadata: Metadata = {
   title: "Your DMatrix page",
@@ -14,7 +15,7 @@ async function Portal({ params }: { params: Promise<{ token: string }> }) {
 
 export default function StudentLinkPage({ params }: { params: Promise<{ token: string }> }) {
   return (
-    <Suspense fallback={<div className="flex min-h-screen items-center justify-center text-muted">Loading…</div>}>
+    <Suspense fallback={<DanceLoader screen />}>
       <Portal params={params} />
     </Suspense>
   );

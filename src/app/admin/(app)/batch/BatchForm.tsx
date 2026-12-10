@@ -8,6 +8,7 @@ import { useLang } from "@/lib/i18n";
 import { useStore } from "@/lib/store";
 import type { Batch } from "@/lib/types";
 import { dayNames, uid } from "@/lib/utils";
+import { DanceLoader } from "@/components/DanceLoader";
 
 type Draft = {
   programId: string;
@@ -49,7 +50,7 @@ export default function BatchForm() {
     return (
       <>
         <PageHeader title={gu ? "બેચ" : "Batch"} back="/admin/batches" />
-        <p className="text-muted">{ready ? (gu ? "આ બેચ મળી નથી." : "This batch was not found.") : "Loading…"}</p>
+        {ready ? <p className="text-muted">{gu ? "આ બેચ મળી નથી." : "This batch was not found."}</p> : <DanceLoader />}
       </>
     );
   }

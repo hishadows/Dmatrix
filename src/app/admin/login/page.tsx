@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Button, Field, LangToggle, Logo, inputCls } from "@/components/ui";
 import { useLang } from "@/lib/i18n";
 import { useStore } from "@/lib/store";
+import { MiniDancer } from "@/components/DanceLoader";
 
 export default function LoginPage() {
   const { lang } = useLang();
@@ -42,7 +43,7 @@ export default function LoginPage() {
           <input className={inputCls} type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete={mode === "login" ? "current-password" : "new-password"} placeholder="••••••••" />
         </Field>
         <Button kind="primary" type="submit" className="w-full" disabled={busy}>
-          {busy ? "…" : mode === "login" ? (gu ? "લૉગ ઇન" : "Log in") : gu ? "એકાઉન્ટ બનાવો" : "Create account"}
+          {busy ? <MiniDancer className="text-ink" /> : mode === "login" ? (gu ? "લૉગ ઇન" : "Log in") : gu ? "એકાઉન્ટ બનાવો" : "Create account"}
         </Button>
         {msg && <p role="alert" className="text-center text-sm font-semibold text-[#ff8fa3]">{msg}</p>}
         <button type="button" onClick={() => { setMode(mode === "login" ? "signup" : "login"); setMsg(null); }} className="text-center text-sm font-bold text-gold">

@@ -1,9 +1,10 @@
 import { Suspense } from "react";
 import AddStudentForm from "./AddStudentForm";
+import { DanceLoader } from "@/components/DanceLoader";
 
 export default function AddStudentPage() {
   return (
-    <Suspense fallback={<p className="text-muted">Loading…</p>}>
+    <Suspense fallback={<DanceLoader />}>
       <AddStudentForm />
     </Suspense>
   );

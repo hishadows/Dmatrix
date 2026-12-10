@@ -6,6 +6,7 @@ import { Badge, Card, ExtLink, FeeBadge, H2, LangToggle, Logo } from "@/componen
 import { useLang } from "@/lib/i18n";
 import { useStore } from "@/lib/store";
 import { methodLabel, batchLong, batchOf, feeState, inr, monthKey, monthName, planSaving, prettyPhone, shortDate, telLink, upiLink, waLink } from "@/lib/utils";
+import { DanceLoader } from "@/components/DanceLoader";
 
 export default function StudentPortal({ token }: { token: string }) {
   const { lang } = useLang();
@@ -40,7 +41,7 @@ export default function StudentPortal({ token }: { token: string }) {
     QRCode.toDataURL(upi, { margin: 1, width: 240, color: { dark: "#0e0e10", light: "#ffffff" } }).then(setQr).catch(() => setQr(""));
   }, [upi]);
 
-  if (!ready) return <div className="flex min-h-screen items-center justify-center text-muted">Loading…</div>;
+  if (!ready) return <DanceLoader screen label={gu ? "તમારી વિગતો લાવી રહ્યા છીએ…" : "Getting your details…"} />;
 
   if (!s) {
     return (

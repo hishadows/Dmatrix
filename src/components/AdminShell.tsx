@@ -6,6 +6,7 @@ import { useLang, type DictKey } from "@/lib/i18n";
 import { useStore } from "@/lib/store";
 import { Icon, type IconName } from "./icons";
 import { ButtonLink, LangToggle, Logo, cx } from "./ui";
+import { DanceLoader } from "@/components/DanceLoader";
 
 const NAV: { key: DictKey; icon: IconName; href: string }[] = [
   { key: "home", icon: "home", href: "/admin" },
@@ -32,7 +33,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
   }, [ready, admin, router]);
 
   if (!ready || !admin) {
-    return <div className="flex min-h-screen items-center justify-center text-muted">Loading…</div>;
+    return <DanceLoader screen label="Warming up…" />;
   }
 
   return (
