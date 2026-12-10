@@ -1,123 +1,67 @@
 /**
  * Landing page music: a short garba/Bollywood-style loop (dhol, bass, flute, strings, sitar)
- * pre-rendered to public/sound/beat.mp3 (scripts/render-beat.py), plus marimba and dhol tap sounds
- * in public/sound/taps.mp3. Instrument samples: FluidR3 GM soundfont (CC BY 3.0).
- * Played with Web Audio so the loop is seamless; files load only after the first tap.
+ * pre-rendered to public/sound/beat.mp3 (scripts/render-beat.py), and tap sounds tap0-6.mp3
+ * (6 marimba notes, then a dhol hit). Instrument samples: FluidR3 GM soundfont (CC BY 3.0).
+ *
+ * Uses plain <audio> elements, not Web Audio: on iPhones that plays even with the silent switch on
+ * and never interrupts the page's muted videos. Files load only after the first tap.
  */
 
-type AudioSessionNav = Navigator & { audioSession?: { type: string } };
-
-const LOOP_SECONDS = 15.483877551020408; // 8 bars at 124 BPM
-const TAP_SLOT = 0.7; // each tap sound is 0.7 s in the sprite: 6 marimba notes, then a dhol hit
+const POOL = 2; // copies of each tap sound so quick taps can overlap
 
 export class Beat {
-  private ctx: AudioContext | null = null;
-  private master: GainNode | null = null;
-  private loop: AudioBuffer | null = null;
-  private taps: AudioBuffer | null = null;
-  private src: AudioBufferSourceNode | null = null;
-  private loading: Promise<void> | null = null;
+  private loop: HTMLAudioElement | null = null;
+  private taps: HTMLAudioElement[][] = [];
   private lastTap = 0;
   playing = false;
 
-  private ensure() {
-    if (this.ctx) return this.ctx;
-    // iOS 16.4+: play even when the silent switch is on (the visitor tapped to start it).
-    try {
-      const nav = navigator as AudioSessionNav;
-      if (nav.audioSession) nav.audioSession.type = "playback";
-    } catch {}
-    const Ctx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-    const ctx = new Ctx();
-    const master = ctx.createGain();
-    master.gain.value = 0;
-    master.connect(ctx.destination);
-    this.ctx = ctx;
-    this.master = master;
-    return ctx;
-  }
-
-  private load() {
-    if (this.loading) return this.loading;
-    const ctx = this.ctx!;
-    const get = (url: string) =>
-      fetch(url)
-        .then((r) => r.arrayBuffer())
-        .then((b) => new Promise<AudioBuffer>((ok, bad) => ctx.decodeAudioData(b, ok, bad)));
-    this.loading = Promise.all([get("/sound/beat.mp3"), get("/sound/taps.mp3")]).then(([l, t]) => {
-      this.loop = l;
-      this.taps = t;
-    });
-    this.loading.catch(() => (this.loading = null));
-    return this.loading;
-  }
-
-  /** Call from inside a tap handler: unlocks audio right away, then plays once the file is in. */
+  /** Call from inside a tap handler (browsers only allow sound after a tap). */
   async start() {
-    const ctx = this.ensure();
-    // Older iOS only unlocks audio after something plays inside the tap: play one silent sample.
-    try {
-      const s = ctx.createBufferSource();
-      s.buffer = ctx.createBuffer(1, 1, 22050);
-      s.connect(ctx.destination);
-      s.start(0);
-    } catch {}
-    const resumed = ctx.state === "running" ? Promise.resolve() : ctx.resume();
+    if (!this.loop) {
+      const a = new Audio("/sound/beat.mp3");
+      a.loop = true;
+      a.preload = "auto";
+      a.setAttribute("playsinline", "");
+      a.volume = 0.85;
+      this.loop = a;
+      this.taps = Array.from({ length: 7 }, (_, i) =>
+        Array.from({ length: POOL }, () => {
+          const t = new Audio(`/sound/tap${i}.mp3`);
+          t.preload = "auto";
+          t.volume = i === 6 ? 0.7 : 0.45;
+          return t;
+        }),
+      );
+    }
     this.playing = true;
-    await Promise.all([this.load(), resumed]);
-    if (!this.playing || this.src || !this.loop) return;
-    const src = ctx.createBufferSource();
-    src.buffer = this.loop;
-    src.loop = true;
-    src.loopStart = 0;
-    src.loopEnd = Math.min(LOOP_SECONDS, this.loop.duration);
-    src.connect(this.master!);
-    const now = ctx.currentTime;
-    const g = this.master!.gain;
-    g.cancelScheduledValues(now);
-    g.setValueAtTime(0.0001, now);
-    g.linearRampToValueAtTime(0.9, now + 0.8);
-    src.start(now + 0.02);
-    this.src = src;
+    await this.loop.play();
   }
 
   stop() {
     this.playing = false;
-    if (!this.ctx) return;
-    const ctx = this.ctx;
-    const now = ctx.currentTime;
-    const g = this.master!.gain;
-    g.cancelScheduledValues(now);
-    g.setValueAtTime(g.value, now);
-    g.linearRampToValueAtTime(0.0001, now + 0.3);
-    const src = this.src;
-    this.src = null;
-    window.setTimeout(() => {
-      try { src?.stop(); } catch {}
-      if (!this.playing) ctx.suspend().catch(() => {});
-    }, 350);
+    this.loop?.pause();
   }
 
-  private shot(slot: number, gain: number) {
-    if (!this.ctx || !this.playing || !this.taps) return;
-    const now = this.ctx.currentTime;
-    if (now - this.lastTap < 0.06) return; // no machine-gun taps
+  private shot(i: number) {
+    if (!this.playing) return;
+    const now = performance.now();
+    if (now - this.lastTap < 60) return; // no machine-gun taps
     this.lastTap = now;
-    const s = this.ctx.createBufferSource();
-    s.buffer = this.taps;
-    const g = this.ctx.createGain();
-    g.gain.value = gain;
-    s.connect(g).connect(this.ctx.destination);
-    s.start(now, slot * TAP_SLOT, TAP_SLOT - 0.02);
+    const set = this.taps[i];
+    const a = set.find((x) => x.paused || x.ended) ?? set[0];
+    try {
+      a.currentTime = 0;
+    } catch {}
+    a.play().catch(() => {});
   }
 
   /** A marimba note for taps. */
   tap() {
-    this.shot(Math.floor(Math.random() * 6), 0.35);
+    this.shot(Math.floor(Math.random() * 6));
   }
 
   /** A dhol hit for bigger taps (videos, cards). */
   hit() {
-    this.shot(6, 0.6);
+    this.shot(6);
   }
 }

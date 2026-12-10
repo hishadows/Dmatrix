@@ -5,6 +5,18 @@ import { cx } from "./ui";
 
 const KEY = "dm-sound";
 
+/** Give any on-screen video that got paused a nudge to keep playing (phones can pause them when sound starts). */
+function nudgeVideos() {
+  for (const delay of [250, 1200]) {
+    window.setTimeout(() => {
+      document.querySelectorAll("video").forEach((v) => {
+        const r = v.getBoundingClientRect();
+        if (v.paused && v.currentSrc && r.bottom > 0 && r.top < window.innerHeight) v.play().catch(() => {});
+      });
+    }, delay);
+  }
+}
+
 /**
  * Playful sound for the public landing page: a floating "Play the beat" button, a garba groove,
  * and little notes on every tap while the music is on. Off until the visitor taps (mobile rules);
@@ -27,6 +39,7 @@ export function SoundLayer({ gu }: { gu: boolean }) {
       beat.current ??= new Beat();
       beat.current.start().catch(() => {});
       setOn(true);
+      nudgeVideos();
     };
     // iPhones only unlock audio on a finished tap (touchend/click), not on touch start.
     const opts = { once: true } as const;
@@ -68,12 +81,14 @@ export function SoundLayer({ gu }: { gu: boolean }) {
     beat.current ??= new Beat();
     if (on) {
       beat.current.stop();
+      nudgeVideos();
       setOn(false);
       setWantsOn(false);
       try { localStorage.setItem(KEY, "off"); } catch {}
     } else {
       beat.current.start().catch(() => {});
       setOn(true);
+      nudgeVideos();
       setWantsOn(true);
       try { localStorage.setItem(KEY, "on"); } catch {}
     }
