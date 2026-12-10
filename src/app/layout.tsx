@@ -12,6 +12,7 @@ const gujarati = Hind_Vadodara({ variable: "--font-gujarati", subsets: ["gujarat
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   alternates: { canonical: "/" },
+  verification: { google: "wih9T-y3ftLwNshyM4E6nE74ITUYJIiZjcGzACkJhBA" },
   title: "DMatrix Dance Academy, Patan",
   description: "Dance, aerobics, yoga, wedding choreography, school trips and events in Patan, Gujarat.",
   applicationName: "DMatrix",
