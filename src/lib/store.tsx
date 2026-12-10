@@ -20,7 +20,6 @@ interface Store {
   addPayment: (p: Omit<Payment, "id">) => void;
   /** 3-month plan: records the total split across 3 months starting at `month`. */
   addPlanPayment: (p: { studentId: string; month: string; total: number; method: PayMethod; paidOn: string }) => void;
-  removePayment: (id: string) => void;
   addLead: (l: Omit<Lead, "id" | "createdAt">) => void;
   removeLead: (id: string) => void;
   saveBatch: (b: Batch) => void;
@@ -186,19 +185,16 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       const payment = { ...p, id: crypto.randomUUID() };
       setDb((d) => ({
         ...d,
-        payments: [...d.payments.filter((x) => !(x.studentId === p.studentId && x.month === p.month)), payment],
+        // History is permanent: a month that's already paid keeps its first record.
+        payments: d.payments.some((x) => x.studentId === p.studentId && x.month === p.month) ? d.payments : [...d.payments, payment],
       }));
-      save(() => supabase.from("payments").upsert(fromPayment(payment), { onConflict: "student_id,month" }));
+      save(() => supabase.from("payments").upsert(fromPayment(payment), { onConflict: "student_id,month", ignoreDuplicates: true }));
     },
     addPlanPayment: ({ studentId, month, total, method, paidOn }) => {
       const each = Math.floor(total / 3);
       [0, 1, 2].forEach((i) =>
         store.addPayment({ studentId, month: shiftMonth(month, i), amount: i === 2 ? total - each * 2 : each, method, paidOn }),
       );
-    },
-    removePayment: (id) => {
-      setDb((d) => ({ ...d, payments: d.payments.filter((p) => p.id !== id) }));
-      save(() => supabase.from("payments").delete().eq("id", id));
     },
     addLead: (l) => {
       const lead = { ...l, id: crypto.randomUUID(), createdAt: new Date().toISOString() };

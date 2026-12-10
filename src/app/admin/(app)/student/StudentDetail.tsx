@@ -12,7 +12,7 @@ import { PAY_METHODS, methodLabel, batchLong, batchOf, feeState, fillTemplate, i
 
 export default function StudentDetail() {
   const { t, lang } = useLang();
-  const { db, addPayment, addPlanPayment, removePayment, updateStudent } = useStore();
+  const { db, addPayment, addPlanPayment, updateStudent } = useStore();
   const id = useSearchParams().get("id");
   const s = db.students.find((x) => x.id === id);
   const gu = lang === "gu";
@@ -49,6 +49,14 @@ export default function StudentDetail() {
 
   function savePayment() {
     if (!s) return;
+    const sid = s.id;
+    const paid = (m: string) => db.payments.some((p) => p.studentId === sid && p.month === m);
+    const span = months === 3 && fee3 ? [0, 1, 2].map((i) => shiftMonth(month, i)) : [month];
+    const already = span.filter(paid);
+    if (already.length) {
+      flash(gu ? `${already.map((m) => monthName(m, lang)).join(", ")} ની ફી પહેલેથી ભરેલી છે` : `Already paid for ${already.map((m) => monthName(m, lang)).join(", ")}`);
+      return;
+    }
     if (months === 3 && fee3) {
       addPlanPayment({ studentId: s.id, month, total: Number((amount ?? String(fee3)).replace(/\D/g, "")) || fee3, method, paidOn });
       setAmount(null);
@@ -216,9 +224,6 @@ export default function StudentDetail() {
                     <p className="text-xs text-muted">{shortDate(p.paidOn)} · {methodLabel(p.method, lang)}</p>
                   </div>
                   <span className="text-sm font-bold">{inr(p.amount)}</span>
-                  <button type="button" onClick={() => removePayment(p.id)} aria-label={gu ? "ચૂકવણી કાઢો" : `Remove ${monthName(p.month, "en")} payment`} className="flex size-9 items-center justify-center rounded-full text-muted hover:bg-line">
-                    <Icon name="trash" size={16} />
-                  </button>
                 </li>
               ))}
             </ul>
