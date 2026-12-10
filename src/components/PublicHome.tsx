@@ -1,12 +1,12 @@
 "use client";
 import Link from "next/link";
 import { useState } from "react";
-import { EVENTS, HERO, MOMENTS, PROGRAM_PHOTOS } from "@/lib/media";
+import { EVENTS, HERO, MOMENTS, PROGRAM_MEDIA } from "@/lib/media";
 import { useLang } from "@/lib/i18n";
 import { useStore } from "@/lib/store";
 import { daysLabel, inr, normalizePhone, telLink, time12, waLink } from "@/lib/utils";
 import { Icon } from "./icons";
-import { MediaTile } from "./MediaTile";
+import { HeroVideo, MediaTile } from "./MediaTile";
 import { Button, ExtLink, Field, LangToggle, Logo, cx, inputCls } from "./ui";
 
 const wrap = "px-4 sm:px-8 lg:px-14";
@@ -89,7 +89,7 @@ export default function PublicHome() {
 
       {/* Hero */}
       <section className="relative mx-0 flex min-h-[640px] items-end overflow-hidden sm:mx-4 sm:rounded-[28px]">
-        <div className="absolute inset-0"><MediaTile media={HERO} label={tx(HERO.label)} /></div>
+        <div className="absolute inset-0"><HeroVideo wide={HERO.wide} tall={HERO.tall} label={tx(HERO.label)} /></div>
         <div className="absolute inset-0 bg-gradient-to-b from-transparent via-ink/40 to-ink" />
         <div className="relative flex max-w-[820px] flex-col gap-4 p-5 sm:p-10 lg:p-16">
           <p className="text-[13px] font-bold uppercase tracking-[3px] text-gold">{gu ? "DMatrix પરિવાર · પાટણ" : "DMatrix family · Patan"}</p>
@@ -117,8 +117,9 @@ export default function PublicHome() {
         </div>
         <div className="columns-2 gap-3 md:columns-4 md:gap-4">
           {MOMENTS.map((m) => (
-            <div key={m.label.en} className={cx("mb-3 break-inside-avoid overflow-hidden rounded-2xl md:mb-4", m.tall ? "aspect-[3/4]" : "aspect-square")}>
+            <div key={m.label.en} className={cx("relative mb-3 break-inside-avoid overflow-hidden rounded-2xl md:mb-4", m.wide ? "aspect-video" : "aspect-[3/4]")}>
               <MediaTile media={m} label={tx(m.label)} />
+              <span className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 to-transparent px-3 pb-2.5 pt-8 text-[13px] font-bold">{tx(m.label)}</span>
             </div>
           ))}
         </div>
@@ -133,7 +134,7 @@ export default function PublicHome() {
             const minFee = Math.min(...batches.map((b) => b.fee).filter(Boolean));
             return (
               <article key={p.id} className="flex flex-col gap-3 rounded-2xl border border-line bg-panel p-4">
-                <div className="aspect-[4/3] overflow-hidden rounded-xl"><MediaTile media={{ src: PROGRAM_PHOTOS[p.id] }} label={`${tx(p.name)}`} /></div>
+                <div className="aspect-[4/3] overflow-hidden rounded-xl"><MediaTile media={PROGRAM_MEDIA[p.id]} label={tx(p.name)} /></div>
                 <div>
                   <h3 className="text-[19px] font-bold">{tx(p.name)}</h3>
                   {!gu && <p className="font-gu text-[15px] font-semibold text-gold">{p.name.gu}</p>}
@@ -166,7 +167,7 @@ export default function PublicHome() {
         <div className="grid gap-4 md:grid-cols-3">
           {EVENTS.map((ev) => (
             <article key={ev.title.en} className="flex flex-col overflow-hidden rounded-[18px] bg-ink text-white">
-              <div className="aspect-[16/10]"><MediaTile media={{ src: ev.src }} label={tx(ev.title)} /></div>
+              <div className="aspect-[16/10]"><MediaTile media={ev.media} label={tx(ev.title)} /></div>
               <div className="flex flex-col gap-1.5 p-4">
                 <h3 className="text-lg font-bold">{tx(ev.title)}</h3>
                 <p className="text-sm leading-relaxed text-muted">{tx(ev.desc)}</p>

@@ -26,3 +26,16 @@ npm run lint
 ```
 
 Built with Next.js 16 (App Router, Cache Components) and Tailwind CSS 4. Deploys on Vercel with no settings needed.
+
+## Adding videos to the landing page
+
+Clips live in `public/media` as short, muted loops with a poster frame, listed in `src/lib/media.ts`.
+Encode each one small (about 0.5 to 1 MB) so the page stays fast on mobile data:
+
+```bash
+ffmpeg -ss 10 -t 9 -i input.mp4 -an -vf "scale=480:-2,fps=30" -c:v libx264 -preset slow -crf 30 \
+  -pix_fmt yuv420p -movflags +faststart public/media/name.mp4
+ffmpeg -ss 0.3 -i public/media/name.mp4 -frames:v 1 -q:v 4 public/media/name.jpg
+```
+
+Use `scale=1280:-2` and `-crf 28` for the wide hero clip. Clips only download when scrolled near.
