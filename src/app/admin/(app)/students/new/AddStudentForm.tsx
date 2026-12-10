@@ -7,7 +7,7 @@ import { useLang } from "@/lib/i18n";
 import { welcomeText } from "@/lib/messages";
 import { useStore } from "@/lib/store";
 import type { AgeGroup, PayMethod } from "@/lib/types";
-import { monthKey, newToken, normalizePhone, time12, todayISO, waLink } from "@/lib/utils";
+import { inr, monthKey, newToken, normalizePhone, planSaving, time12, todayISO, waLink } from "@/lib/utils";
 
 const METHODS: { id: PayMethod | "none"; en: string; gu: string }[] = [
   { id: "none", en: "Not paid yet", gu: "હજી બાકી" },
@@ -19,7 +19,8 @@ const METHODS: { id: PayMethod | "none"; en: string; gu: string }[] = [
 
 export default function AddStudentForm() {
   const { t, lang, tx } = useLang();
-  const { db, addStudent, addPayment, removeLead } = useStore();
+  const { db, addStudent, addPayment, addPlanPayment, removeLead } = useStore();
+  const [plan3, setPlan3] = useState(false);
   const router = useRouter();
   const params = useSearchParams();
   const lead = db.leads.find((l) => l.id === params.get("lead"));
@@ -53,6 +54,8 @@ export default function AddStudentForm() {
     if (b) setFee(String(b.fee));
   }
 
+  const selBatch = db.batches.find((x) => x.id === batchId);
+  const fee3 = selBatch && planSaving(Number(fee.replace(/\D/g, "")) || 0, selBatch.fee3) ? selBatch.fee3 : 0;
   function save(e: React.FormEvent) {
     e.preventDefault();
     const digits = normalizePhone(phone);
@@ -72,7 +75,10 @@ export default function AddStudentForm() {
       active: true,
       notes: notes.trim() || undefined,
     });
-    if (method !== "none") addPayment({ studentId: s.id, month: monthKey(), amount: s.monthlyFee, method, paidOn: todayISO() });
+    if (method !== "none") {
+      if (plan3 && fee3) addPlanPayment({ studentId: s.id, month: monthKey(), total: fee3, method, paidOn: todayISO() });
+      else addPayment({ studentId: s.id, month: monthKey(), amount: s.monthlyFee, method, paidOn: todayISO() });
+    }
     if (lead) removeLead(lead.id);
     if (sendWelcome) window.open(waLink(s.phone, welcomeText(db, s, lang)), "_blank", "noopener");
     router.push(`/admin/student?id=${s.id}`);
@@ -135,6 +141,12 @@ export default function AddStudentForm() {
           </Card>
           <Card>
             <H2>{gu ? "પહેલી ચૂકવણી" : "First payment"}</H2>
+            {fee3 > 0 && (
+              <div className="flex flex-wrap gap-2">
+                <Chip on={!plan3} onClick={() => setPlan3(false)}>{gu ? "1 મહિનો" : "1 month"} · {inr(Number(fee.replace(/\D/g, "")) || 0)}</Chip>
+                <Chip on={plan3} onClick={() => setPlan3(true)}>{gu ? "3 મહિના" : "3 months"} · {inr(fee3)}</Chip>
+              </div>
+            )}
             <div className="flex flex-wrap gap-2">
               {METHODS.map((m) => <Chip key={m.id} on={method === m.id} onClick={() => setMethod(m.id)}>{gu ? m.gu : m.en}</Chip>)}
             </div>

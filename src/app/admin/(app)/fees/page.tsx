@@ -8,7 +8,7 @@ import { useLang } from "@/lib/i18n";
 import { reminderLink } from "@/lib/messages";
 import { useStore } from "@/lib/store";
 import type { PayMethod } from "@/lib/types";
-import { batchLabel, feeState, inr, monthKey, monthName, shiftMonth, todayISO } from "@/lib/utils";
+import { batchLabel, batchOf, feeState, inr, planSaving, monthKey, monthName, shiftMonth, todayISO } from "@/lib/utils";
 
 type Tab = "due" | "paid" | "all";
 const METHODS: PayMethod[] = ["cash", "gpay", "paytm", "upi"];
@@ -16,7 +16,8 @@ const LABEL: Record<PayMethod, string> = { cash: "Cash", gpay: "GPay", paytm: "P
 
 export default function FeesPage() {
   const { t, lang } = useLang();
-  const { db, addPayment } = useStore();
+  const { db, addPayment, addPlanPayment } = useStore();
+  const [plan3, setPlan3] = useState(false);
   const [month, setMonth] = useState(monthKey());
   const [tab, setTab] = useState<Tab>("due");
   const [paying, setPaying] = useState<string | null>(null);
@@ -36,8 +37,10 @@ export default function FeesPage() {
   const shown = tab === "due" ? dueRows : tab === "paid" ? paidRows : rows;
   const overdue = dueRows.filter((r) => r.st.kind === "late" || r.st.kind === "today");
 
-  function quickPay(studentId: string, amount: number, method: PayMethod) {
-    addPayment({ studentId, month, amount, method, paidOn: todayISO() });
+  function quickPay(studentId: string, amount: number, method: PayMethod, fee3 = 0) {
+    if (fee3) addPlanPayment({ studentId, month, total: fee3, method, paidOn: todayISO() });
+    else addPayment({ studentId, month, amount, method, paidOn: todayISO() });
+    setPlan3(false);
     setPaying(null);
     setToast(gu ? "ચૂકવણી સાચવી" : "Payment saved");
     setTimeout(() => setToast(null), 2000);
@@ -92,12 +95,25 @@ export default function FeesPage() {
                     </div>
                   )}
                 </div>
-                {paying === s.id && (
-                  <div className="mt-3 flex flex-wrap items-center gap-2 rounded-xl bg-ink p-3">
-                    <span className="text-[13px] text-muted">{inr(s.monthlyFee)} {gu ? "કેવી રીતે?" : "paid by"}</span>
-                    {METHODS.map((m) => <Chip key={m} onClick={() => quickPay(s.id, s.monthlyFee, m)}>{LABEL[m]}</Chip>)}
-                  </div>
-                )}
+                {paying === s.id && (() => {
+                  const b = batchOf(db, s);
+                  const fee3 = b?.fee3 && planSaving(s.monthlyFee, b.fee3) ? b.fee3 : 0;
+                  const use3 = plan3 && fee3 > 0;
+                  return (
+                    <div className="mt-3 flex flex-col gap-2.5 rounded-xl bg-ink p-3">
+                      {fee3 > 0 && (
+                        <div className="flex flex-wrap gap-2">
+                          <Chip on={!use3} onClick={() => setPlan3(false)}>{gu ? "1 મહિનો" : "1 month"} · {inr(s.monthlyFee)}</Chip>
+                          <Chip on={use3} onClick={() => setPlan3(true)}>{gu ? "3 મહિના" : "3 months"} · {inr(fee3)}</Chip>
+                        </div>
+                      )}
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="text-[13px] text-muted">{inr(use3 ? fee3 : s.monthlyFee)} {gu ? "કેવી રીતે?" : "paid by"}</span>
+                        {METHODS.map((m) => <Chip key={m} onClick={() => quickPay(s.id, s.monthlyFee, m, use3 ? fee3 : 0)}>{LABEL[m]}</Chip>)}
+                      </div>
+                    </div>
+                  );
+                })()}
               </li>
             ))}
           </ul>

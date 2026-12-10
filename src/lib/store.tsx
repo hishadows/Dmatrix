@@ -3,7 +3,8 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState, ty
 import { fromBatch, fromPayment, fromStudent, toBatch, toLead, toPayment, toProgram, toStudent } from "./rows";
 import { baseDB } from "./seed";
 import { supabase } from "./supabase";
-import type { Admin, Batch, DB, Lead, Payment, Settings, Student } from "./types";
+import type { Admin, Batch, DB, Lead, PayMethod, Payment, Settings, Student } from "./types";
+import { shiftMonth } from "./utils";
 
 interface Store {
   db: DB;
@@ -17,6 +18,8 @@ interface Store {
   addStudent: (s: Omit<Student, "id">) => Student;
   updateStudent: (id: string, patch: Partial<Student>) => void;
   addPayment: (p: Omit<Payment, "id">) => void;
+  /** 3-month plan: records the total split across 3 months starting at `month`. */
+  addPlanPayment: (p: { studentId: string; month: string; total: number; method: PayMethod; paidOn: string }) => void;
   removePayment: (id: string) => void;
   addLead: (l: Omit<Lead, "id" | "createdAt">) => void;
   removeLead: (id: string) => void;
@@ -177,6 +180,12 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         payments: [...d.payments.filter((x) => !(x.studentId === p.studentId && x.month === p.month)), payment],
       }));
       save(() => supabase.from("payments").upsert(fromPayment(payment), { onConflict: "student_id,month" }));
+    },
+    addPlanPayment: ({ studentId, month, total, method, paidOn }) => {
+      const each = Math.floor(total / 3);
+      [0, 1, 2].forEach((i) =>
+        store.addPayment({ studentId, month: shiftMonth(month, i), amount: i === 2 ? total - each * 2 : each, method, paidOn }),
+      );
     },
     removePayment: (id) => {
       setDb((d) => ({ ...d, payments: d.payments.filter((p) => p.id !== id) }));

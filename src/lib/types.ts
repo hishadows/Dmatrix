@@ -17,6 +17,7 @@ export interface Batch {
   start: string; // "07:00"
   end: string;
   fee: number; // monthly, in rupees. 0 = quoted per event
+  fee3: number; // price for 3 months paid together. 0 = no 3-month plan
   capacity: number;
   visible: boolean;
 }

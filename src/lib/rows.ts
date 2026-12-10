@@ -15,6 +15,7 @@ export const toBatch = (r: Row): Batch => ({
   start: str(r.start_time),
   end: str(r.end_time),
   fee: Number(r.fee ?? 0),
+  fee3: Number(r.fee_3m ?? 0),
   capacity: Number(r.capacity ?? 0),
   visible: Boolean(r.visible),
 });
@@ -26,6 +27,7 @@ export const fromBatch = (b: Batch, sort?: number) => ({
   start_time: b.start,
   end_time: b.end,
   fee: b.fee,
+  fee_3m: b.fee3,
   capacity: b.capacity,
   visible: b.visible,
   ...(sort == null ? {} : { sort }),

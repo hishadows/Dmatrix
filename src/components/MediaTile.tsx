@@ -1,5 +1,18 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+
+/** iOS only autoplays when the muted *attribute* is present; React sets just the property. */
+function forceMuted(v: HTMLVideoElement) {
+  v.muted = true;
+  v.defaultMuted = true;
+  v.setAttribute("muted", "");
+  v.setAttribute("playsinline", "");
+}
+function tryPlay(v: HTMLVideoElement) {
+  forceMuted(v);
+  const p = v.play();
+  if (p) p.catch(() => {}); // Low Power Mode or data saver: the poster stays visible.
+}
 import type { Media } from "@/lib/media";
 import { Icon } from "./icons";
 import { cx } from "./ui";
@@ -15,11 +28,12 @@ export function MediaTile({ media, label, className, eager }: { media?: Pick<Med
   useEffect(() => {
     const v = ref.current;
     if (!v || !media?.video) return;
+    forceMuted(v);
     const io = new IntersectionObserver(
       ([e]) => {
         if (e.isIntersecting) {
           setNear(true);
-          v.play().catch(() => {});
+          if (v.currentSrc) tryPlay(v);
         } else {
           v.pause();
         }
@@ -29,6 +43,16 @@ export function MediaTile({ media, label, className, eager }: { media?: Pick<Med
     io.observe(v);
     return () => io.disconnect();
   }, [media?.video, media?.src]);
+
+  // Once the source is attached, start playing (the observer fired before the src existed).
+  useEffect(() => {
+    const v = ref.current;
+    if (!v || !near) return;
+    const start = () => tryPlay(v);
+    v.addEventListener("loadeddata", start, { once: true });
+    tryPlay(v);
+    return () => v.removeEventListener("loadeddata", start);
+  }, [near]);
 
   if (media?.src) {
     return media.video ? (
@@ -41,6 +65,7 @@ export function MediaTile({ media, label, className, eager }: { media?: Pick<Med
         playsInline
         autoPlay={near}
         preload={near ? "auto" : "none"}
+        disablePictureInPicture
         aria-label={label}
         className={cx("size-full bg-[#1f1f23] object-cover", className)}
       />
@@ -65,6 +90,15 @@ export function MediaTile({ media, label, className, eager }: { media?: Pick<Med
 /** Hero clip: landscape on wider screens, portrait on phones. Only the one that fits is downloaded. */
 export function HeroVideo({ wide, tall, label }: { wide: Media; tall: Media; label: string }) {
   const [pick, setPick] = useState<Media | null>(null);
+  const ref = useRef<HTMLVideoElement>(null);
+  useEffect(() => {
+    const v = ref.current;
+    if (!v) return;
+    const start = () => tryPlay(v);
+    v.addEventListener("loadeddata", start, { once: true });
+    tryPlay(v);
+    return () => v.removeEventListener("loadeddata", start);
+  }, [pick]);
   useEffect(() => {
     const mq = window.matchMedia("(min-aspect-ratio: 1/1)");
     const choose = () => setPick(mq.matches ? wide : tall);
@@ -80,7 +114,7 @@ export function HeroVideo({ wide, tall, label }: { wide: Media; tall: Media; lab
         <img src={tall.poster} alt="" className="absolute inset-0 size-full object-cover" />
       </picture>
       {pick && (
-        <video key={pick.src} src={pick.src} poster={pick.poster} autoPlay muted loop playsInline aria-label={label} className="absolute inset-0 size-full object-cover" />
+        <video ref={ref} key={pick.src} src={pick.src} poster={pick.poster} autoPlay muted loop playsInline aria-label={label} className="absolute inset-0 size-full object-cover" />
       )}
     </>
   );

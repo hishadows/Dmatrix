@@ -6,7 +6,7 @@ import { Badge, Card, ExtLink, FeeBadge, H2, LangToggle, Logo } from "@/componen
 import { useLang } from "@/lib/i18n";
 import { useStore } from "@/lib/store";
 import type { PayMethod } from "@/lib/types";
-import { batchLong, batchOf, feeState, inr, monthKey, monthName, shortDate, upiLink, waLink } from "@/lib/utils";
+import { batchLong, batchOf, feeState, inr, monthKey, monthName, planSaving, shortDate, upiLink, waLink } from "@/lib/utils";
 
 const METHOD: Record<PayMethod, { en: string; gu: string }> = {
   cash: { en: "Cash", gu: "રોકડ" },
@@ -30,8 +30,13 @@ export default function StudentPortal({ token }: { token: string }) {
   const gu = lang === "gu";
   const s = ready ? db.students.find((x) => x.token === token) : undefined;
   const month = ready ? monthKey() : "";
-  const amount = s?.monthlyFee ?? 0;
-  const note = s ? `DMatrix ${monthName(month, "en", true)} ${s.name}` : "";
+  const [months, setMonths] = useState<1 | 3>(1);
+  const sb = s ? db.batches.find((x) => x.id === s.batchId) : undefined;
+  const fee3 = s && sb && planSaving(s.monthlyFee, sb.fee3) ? sb.fee3 : 0;
+  const saving = s && fee3 ? planSaving(s.monthlyFee, fee3) : null;
+  const use3 = months === 3 && fee3 > 0;
+  const amount = use3 ? fee3 : (s?.monthlyFee ?? 0);
+  const note = s ? `DMatrix ${use3 ? "3 months from " : ""}${monthName(month, "en", true)} ${s.name}` : "";
   const upi = s ? upiLink(db.settings.upiId, db.settings.payeeName, amount, note) : "";
   const [qr, setQr] = useState<string>("");
 
@@ -58,7 +63,7 @@ export default function StudentPortal({ token }: { token: string }) {
   const history = db.payments.filter((p) => p.studentId === s.id).sort((a, c) => c.month.localeCompare(a.month));
   const paidMsg = gu
     ? `નમસ્તે, હું ${s.name}. મેં ${monthName(month, "gu")} ની ફી ${inr(amount)} ચૂકવી છે. સ્ક્રીનશૉટ મોકલું છું.`
-    : `Hi, this is ${s.name}. I have paid ${inr(amount)} for ${monthName(month, "en")}. Sending the screenshot.`;
+    : `Hi, this is ${s.name}. I have paid ${inr(amount)} for ${use3 ? `3 months from ${monthName(month, "en")}` : monthName(month, "en")}. Sending the screenshot.`;
   const unpaid = s.active && st.kind !== "paid";
 
   return (
@@ -84,8 +89,21 @@ export default function StudentPortal({ token }: { token: string }) {
             </div>
             {unpaid ? (
               <>
+                {fee3 > 0 && saving && (
+                  <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label={gu ? "પ્લાન" : "Plan"}>
+                    <button type="button" role="radio" aria-checked={!use3} onClick={() => setMonths(1)} className={`rounded-xl border p-3 text-left ${!use3 ? "border-gold bg-line" : "border-line-2"}`}>
+                      <span className="block text-[13px] text-muted">{gu ? "1 મહિનો" : "1 month"}</span>
+                      <span className="text-lg font-black">{inr(s.monthlyFee)}</span>
+                    </button>
+                    <button type="button" role="radio" aria-checked={use3} onClick={() => setMonths(3)} className={`relative rounded-xl border p-3 text-left ${use3 ? "border-gold bg-gold/15" : "border-line-2"}`}>
+                      <span className="absolute -top-2.5 right-2 rounded-full bg-gold px-2 py-0.5 text-[11px] font-black text-ink">{gu ? `${saving.pct}% બચત` : `SAVE ${saving.pct}%`}</span>
+                      <span className="block text-[13px] text-muted">{gu ? "3 મહિના" : "3 months"}</span>
+                      <span className="text-lg font-black text-gold">{inr(fee3)}</span> <span className="text-xs text-muted line-through">{inr(saving.full)}</span>
+                    </button>
+                  </div>
+                )}
                 <a href={upi} className="inline-flex min-h-13 items-center justify-center rounded-xl bg-gold text-base font-extrabold text-ink">
-                  {gu ? "UPI થી ચૂકવો" : "Pay with UPI"}
+                  {gu ? `${inr(amount)} UPI થી ચૂકવો` : `Pay ${inr(amount)} with UPI`}
                 </a>
                 <div className="grid grid-cols-3 gap-2">
                   {["GPay", "PhonePe", "Paytm"].map((app) => (

@@ -124,3 +124,10 @@ export function siteOrigin() {
   return typeof window !== "undefined" ? window.location.origin : "";
 }
 export const studentLink = (token: string) => `${siteOrigin()}/s/${token}`;
+
+/** 3-month plan savings vs paying monthly, e.g. 1200/month and 3000 for 3 months: save 600, 17%. */
+export function planSaving(fee: number, fee3: number) {
+  const full = fee * 3;
+  if (!fee || !fee3 || fee3 >= full) return null;
+  return { full, save: full - fee3, pct: Math.round(((full - fee3) / full) * 100) };
+}

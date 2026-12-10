@@ -90,12 +90,12 @@ export function baseDB(): DB {
       { id: "wedding", name: { en: "Wedding choreography", gu: "લગ્ન કોરિયોગ્રાફી" }, desc: { en: "Your family's sangeet, the dance everyone remembers.", gu: "તમારા પરિવારનું સંગીત, જે ડાન્સ બધાને યાદ રહે." } },
     ],
     batches: [
-      { id: "aer-am", programId: "aerobics", name: { en: "Morning", gu: "સવાર" }, days: [1, 2, 3, 4, 5, 6], start: "07:00", end: "08:00", fee: 1200, capacity: 20, visible: true },
-      { id: "aer-pm", programId: "aerobics", name: { en: "Evening", gu: "સાંજ" }, days: [1, 2, 3, 4, 5, 6], start: "18:00", end: "19:00", fee: 1200, capacity: 20, visible: true },
-      { id: "yoga-pm", programId: "yoga", name: { en: "Evening", gu: "સાંજ" }, days: [1, 2, 3, 4, 5], start: "18:00", end: "19:00", fee: 1000, capacity: 15, visible: true },
-      { id: "dance-kids", programId: "dance", name: { en: "Kids", gu: "બાળકો" }, days: [2, 4, 6], start: "17:00", end: "18:00", fee: 1500, capacity: 20, visible: true },
-      { id: "dance-adults", programId: "dance", name: { en: "Adults", gu: "મોટા" }, days: [1, 3, 5], start: "19:00", end: "20:30", fee: 1500, capacity: 25, visible: true },
-      { id: "wed-event", programId: "wedding", name: { en: "Per event", gu: "પ્રતિ પ્રસંગ" }, days: [], start: "", end: "", fee: 0, capacity: 0, visible: true },
+      { id: "aer-am", programId: "aerobics", name: { en: "Morning", gu: "સવાર" }, days: [1, 2, 3, 4, 5, 6], start: "07:00", end: "08:00", fee: 1200, fee3: 3000, capacity: 20, visible: true },
+      { id: "aer-pm", programId: "aerobics", name: { en: "Evening", gu: "સાંજ" }, days: [1, 2, 3, 4, 5, 6], start: "18:00", end: "19:00", fee: 1200, fee3: 3000, capacity: 20, visible: true },
+      { id: "yoga-pm", programId: "yoga", name: { en: "Evening", gu: "સાંજ" }, days: [1, 2, 3, 4, 5], start: "18:00", end: "19:00", fee: 1200, fee3: 3000, capacity: 15, visible: true },
+      { id: "dance-kids", programId: "dance", name: { en: "Kids", gu: "બાળકો" }, days: [2, 4, 6], start: "17:00", end: "18:00", fee: 1200, fee3: 3000, capacity: 20, visible: true },
+      { id: "dance-adults", programId: "dance", name: { en: "Adults", gu: "મોટા" }, days: [1, 3, 5], start: "19:00", end: "20:30", fee: 1200, fee3: 3000, capacity: 25, visible: true },
+      { id: "wed-event", programId: "wedding", name: { en: "Per event", gu: "પ્રતિ પ્રસંગ" }, days: [], start: "", end: "", fee: 0, fee3: 0, capacity: 0, visible: true },
     ],
     settings: {
       studioName: "DMatrix Dance Academy",

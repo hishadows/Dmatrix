@@ -4,7 +4,7 @@ import { useState } from "react";
 import { EVENTS, HERO, MOMENTS, PROGRAM_MEDIA } from "@/lib/media";
 import { useLang } from "@/lib/i18n";
 import { useStore } from "@/lib/store";
-import { daysLabel, inr, normalizePhone, telLink, time12, waLink } from "@/lib/utils";
+import { daysLabel, inr, normalizePhone, planSaving, telLink, time12, waLink } from "@/lib/utils";
 import { Icon } from "./icons";
 import { HeroVideo, MediaTile } from "./MediaTile";
 import { Button, ExtLink, Field, LangToggle, Logo, cx, inputCls } from "./ui";
@@ -16,6 +16,11 @@ export default function PublicHome() {
   const { db } = useStore();
   const gu = lang === "gu";
   const st = db.settings;
+  const bestPlan = db.batches
+    .filter((b) => b.visible)
+    .map((b) => ({ fee: b.fee, fee3: b.fee3, ...planSaving(b.fee, b.fee3)! }))
+    .filter((x) => x.pct)
+    .sort((a, c) => c.pct - a.pct)[0];
   const interests = [...db.programs.map((p) => p.name.en), "School trip or event", "Something else"];
   const [join, setJoin] = useState({ name: "", phone: "", interest: interests[0], msg: "" });
   const [event, setEvent] = useState({ name: "", phone: "", details: "" });
@@ -128,10 +133,23 @@ export default function PublicHome() {
       {/* Classes */}
       <section id="classes" className={cx("flex flex-col gap-5 py-10", wrap)}>
         <h2 className="font-display text-3xl font-extrabold lg:text-[42px]">{gu ? "ક્લાસ" : "Classes"}</h2>
+        {bestPlan && (
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-2xl bg-gold px-5 py-4 text-ink">
+            <span className="rounded-full bg-ink px-3 py-1 text-sm font-black text-gold">{gu ? `${bestPlan.pct}% બચત` : `SAVE ${bestPlan.pct}%`}</span>
+            <p className="text-[17px] font-extrabold">
+              {gu ? "3 મહિના માટે જોડાઓ: " : "Join for 3 months: "}
+              <span className="text-2xl font-black">{inr(bestPlan.fee3)}</span>{" "}
+              <span className="font-bold line-through opacity-60">{inr(bestPlan.full)}</span>
+            </p>
+            <p className="text-sm font-semibold">{gu ? `એરોબિક્સ, યોગ અને ડાન્સ માટે. માસિક ${inr(bestPlan.fee)}.` : `For Aerobics, Yoga and Dance. Monthly ${inr(bestPlan.fee)}.`}</p>
+          </div>
+        )}
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {db.programs.map((p) => {
             const batches = db.batches.filter((b) => b.programId === p.id && b.visible);
             const minFee = Math.min(...batches.map((b) => b.fee).filter(Boolean));
+            const planBatch = batches.find((b) => planSaving(b.fee, b.fee3));
+            const plan = planBatch && planSaving(planBatch.fee, planBatch.fee3);
             return (
               <article key={p.id} className="flex flex-col gap-3 rounded-2xl border border-line bg-panel p-4">
                 <div className="aspect-[4/3] overflow-hidden rounded-xl"><MediaTile media={PROGRAM_MEDIA[p.id]} label={tx(p.name)} /></div>
@@ -145,7 +163,16 @@ export default function PublicHome() {
                     <li key={b.id}>{b.start ? `${tx(b.name)}: ${daysLabel(b.days, lang)} · ${time12(b.start)}` : gu ? "પ્રસંગ મુજબ બુકિંગ" : "Booked per event"}</li>
                   ))}
                 </ul>
-                <div className="mt-auto flex items-center justify-between gap-2 pt-1">
+                {plan && planBatch && (
+                  <div className="mt-auto flex items-center justify-between gap-2 rounded-xl border border-gold/60 bg-gold/10 px-3 py-2.5">
+                    <div>
+                      <p className="text-[13px] font-semibold text-soft">{gu ? "3 મહિના" : "3 months"}</p>
+                      <p className="text-lg font-black text-gold">{inr(planBatch.fee3)} <span className="text-[13px] font-semibold text-muted line-through">{inr(plan.full)}</span></p>
+                    </div>
+                    <span className="rounded-full bg-gold px-2.5 py-1 text-xs font-black text-ink">{gu ? `${plan.pct}% બચત` : `Save ${plan.pct}%`}</span>
+                  </div>
+                )}
+                <div className={cx("flex items-center justify-between gap-2 pt-1", !plan && "mt-auto")}>
                   <span className="text-[13px] text-soft">{Number.isFinite(minFee) ? `${gu ? "થી" : "From"} ${inr(minFee)}/${gu ? "મહિનો" : "mo"}` : ""}</span>
                   <a href="#join" className="text-sm font-bold text-gold" onClick={() => setJoin((j) => ({ ...j, interest: p.name.en }))}>
                     {p.id === "wedding" ? (gu ? "પૂછપરછ" : "Enquire") : gu ? "ફ્રી ટ્રાયલ" : "Free trial"}

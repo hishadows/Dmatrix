@@ -8,7 +8,7 @@ import { useLang } from "@/lib/i18n";
 import { reminderLink } from "@/lib/messages";
 import { useStore } from "@/lib/store";
 import type { PayMethod } from "@/lib/types";
-import { batchLong, batchOf, feeState, fillTemplate, inr, monthKey, monthName, prettyPhone, shiftMonth, shortDate, studentLink, telLink, todayISO, waLink } from "@/lib/utils";
+import { batchLong, batchOf, feeState, fillTemplate, inr, planSaving, monthKey, monthName, prettyPhone, shiftMonth, shortDate, studentLink, telLink, todayISO, waLink } from "@/lib/utils";
 
 const METHOD_LABEL: Record<PayMethod, { en: string; gu: string }> = {
   cash: { en: "Cash", gu: "રોકડ" },
@@ -19,13 +19,14 @@ const METHOD_LABEL: Record<PayMethod, { en: string; gu: string }> = {
 
 export default function StudentDetail() {
   const { t, lang } = useLang();
-  const { db, addPayment, removePayment, updateStudent } = useStore();
+  const { db, addPayment, addPlanPayment, removePayment, updateStudent } = useStore();
   const id = useSearchParams().get("id");
   const s = db.students.find((x) => x.id === id);
   const gu = lang === "gu";
   const [month, setMonth] = useState(monthKey());
   const [method, setMethod] = useState<PayMethod>("cash");
   const [amount, setAmount] = useState<string | null>(null);
+  const [months, setMonths] = useState<1 | 3>(1);
   const [paidOn, setPaidOn] = useState(todayISO());
   const [toast, setToast] = useState<string | null>(null);
   const [editing, setEditing] = useState(false);
@@ -49,8 +50,18 @@ export default function StudentDetail() {
     setTimeout(() => setToast(null), 2200);
   };
 
+  const fee3 = b?.fee3 && planSaving(s.monthlyFee, b.fee3) ? b.fee3 : 0;
+  const defaultAmount = months === 3 && fee3 ? fee3 : s.monthlyFee;
+
   function savePayment() {
     if (!s) return;
+    if (months === 3 && fee3) {
+      addPlanPayment({ studentId: s.id, month, total: Number((amount ?? String(fee3)).replace(/\D/g, "")) || fee3, method, paidOn });
+      setAmount(null);
+      setMonths(1);
+      flash(gu ? "3 મહિનાની ચૂકવણી સાચવી" : "3-month payment saved");
+      return;
+    }
     addPayment({ studentId: s.id, month, amount: Number((amount ?? String(s.monthlyFee)).replace(/\D/g, "")) || s.monthlyFee, method, paidOn });
     setAmount(null);
     flash(gu ? "ચૂકવણી સાચવી" : "Payment saved");
@@ -173,11 +184,18 @@ export default function StudentDetail() {
                   </ExtLink>
                 )}
                 <p className="text-sm font-semibold">{gu ? "ચૂકવેલ ગણો" : "Mark as paid"}</p>
+                {fee3 > 0 && (
+                  <div className="flex flex-wrap gap-2">
+                    <Chip on={months === 1} onClick={() => { setMonths(1); setAmount(null); }}>{gu ? "1 મહિનો" : "1 month"} · {inr(s.monthlyFee)}</Chip>
+                    <Chip on={months === 3} onClick={() => { setMonths(3); setAmount(null); }}>{gu ? "3 મહિના" : "3 months"} · {inr(fee3)}</Chip>
+                  </div>
+                )}
+                {months === 3 && fee3 > 0 && <p className="text-xs text-muted">{gu ? `${monthName(month, lang)} થી ${monthName(shiftMonth(month, 2), lang)} સુધી ચૂકવેલ ગણાશે.` : `Covers ${monthName(month, lang)} to ${monthName(shiftMonth(month, 2), lang)}.`}</p>}
                 <div className="flex flex-wrap gap-2">
                   {(Object.keys(METHOD_LABEL) as PayMethod[]).map((m) => <Chip key={m} on={method === m} onClick={() => setMethod(m)}>{METHOD_LABEL[m][lang]}</Chip>)}
                 </div>
                 <div className="grid grid-cols-2 gap-3">
-                  <Field label={gu ? "રકમ" : "Amount"}><input className={inputCls} inputMode="numeric" value={amount ?? String(s.monthlyFee)} onChange={(e) => setAmount(e.target.value)} /></Field>
+                  <Field label={gu ? "રકમ" : "Amount"}><input className={inputCls} inputMode="numeric" value={amount ?? String(defaultAmount)} onChange={(e) => setAmount(e.target.value)} /></Field>
                   <Field label={gu ? "તારીખ" : "Paid on"}><input type="date" className={inputCls} value={paidOn} onChange={(e) => setPaidOn(e.target.value)} /></Field>
                 </div>
                 <Button kind="primary" onClick={savePayment}>{gu ? "ચૂકવણી સાચવો" : "Save payment"}</Button>

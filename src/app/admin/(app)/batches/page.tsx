@@ -21,7 +21,7 @@ export default function BatchesPage() {
     setDraft({ ...b });
   };
   const create = () => {
-    const b: Batch = { id: uid("b"), programId: db.programs[0]?.id ?? "", name: { en: "", gu: "" }, days: [1, 2, 3, 4, 5, 6], start: "07:00", end: "08:00", fee: 1000, capacity: 20, visible: true };
+    const b: Batch = { id: uid("b"), programId: db.programs[0]?.id ?? "", name: { en: "", gu: "" }, days: [1, 2, 3, 4, 5, 6], start: "07:00", end: "08:00", fee: 1200, fee3: 3000, capacity: 20, visible: true };
     setSelected(b.id);
     setDraft(b);
   };
@@ -60,6 +60,7 @@ export default function BatchesPage() {
                   </div>
                   <div className="text-right">
                     <p className="text-sm font-bold">{b.fee ? inr(b.fee) : gu ? "ભાવ મુજબ" : "Quote"}</p>
+                    {b.fee3 > 0 && <p className="text-xs font-semibold text-gold">3 {gu ? "મહિના" : "mo"} {inr(b.fee3)}</p>}
                     {b.capacity > 0 && <p className="text-xs text-muted">{studentsIn(b.id)} / {b.capacity}</p>}
                   </div>
                 </button>
@@ -91,6 +92,7 @@ export default function BatchesPage() {
               <Field label={gu ? "શરૂ" : "Starts"}><input type="time" className={inputCls} value={draft.start} onChange={(e) => set({ start: e.target.value })} /></Field>
               <Field label={gu ? "પૂરું" : "Ends"}><input type="time" className={inputCls} value={draft.end} onChange={(e) => set({ end: e.target.value })} /></Field>
               <Field label={gu ? "માસિક ફી (₹)" : "Monthly fee (₹)"}><input className={inputCls} inputMode="numeric" value={draft.fee || ""} onChange={(e) => set({ fee: Number(e.target.value.replace(/\D/g, "")) || 0 })} placeholder="0 = quote" /></Field>
+              <Field label={gu ? "3 મહિનાની ફી (₹)" : "3-month price (₹)"}><input className={inputCls} inputMode="numeric" value={draft.fee3 || ""} onChange={(e) => set({ fee3: Number(e.target.value.replace(/\D/g, "")) || 0 })} placeholder={gu ? "0 = પ્લાન નહીં" : "0 = no plan"} /></Field>
               <Field label={gu ? "મહત્તમ વિદ્યાર્થી" : "Max students"}><input className={inputCls} inputMode="numeric" value={draft.capacity || ""} onChange={(e) => set({ capacity: Number(e.target.value.replace(/\D/g, "")) || 0 })} /></Field>
             </div>
             <label className="flex items-center gap-3 text-sm">
