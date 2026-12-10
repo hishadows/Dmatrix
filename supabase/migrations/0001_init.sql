@@ -61,6 +61,7 @@ create table public.payments (
 );
 create index payments_student_idx on public.payments(student_id);
 create index students_batch_idx on public.students(batch_id);
+create index batches_program_idx on public.batches(program_id);
 
 create table public.leads (
   id uuid primary key default gen_random_uuid(),
@@ -79,7 +80,7 @@ as $$
   select exists (select 1 from public.admins a where a.email = lower(coalesce(auth.jwt() ->> 'email', '')));
 $$;
 revoke execute on function public.is_admin() from public;
-grant execute on function public.is_admin() to anon, authenticated;
+grant execute on function public.is_admin() to authenticated;
 
 -- Only emails on the admin list can create a login.
 create or replace function public.only_admins_sign_up() returns trigger
@@ -92,6 +93,7 @@ begin
   return new;
 end;
 $$;
+revoke execute on function public.only_admins_sign_up() from public, anon, authenticated;
 create trigger only_admins_sign_up before insert on auth.users
   for each row execute function public.only_admins_sign_up();
 
@@ -126,9 +128,14 @@ create policy "public read" on public.settings for select to anon, authenticated
 create policy "public read" on public.programs for select to anon, authenticated using (true);
 create policy "public read" on public.batches for select to anon, authenticated using (true);
 
-create policy "admins write" on public.settings for all to authenticated using ((select public.is_admin())) with check ((select public.is_admin()));
-create policy "admins write" on public.programs for all to authenticated using ((select public.is_admin())) with check ((select public.is_admin()));
-create policy "admins write" on public.batches for all to authenticated using ((select public.is_admin())) with check ((select public.is_admin()));
+create policy "admins insert" on public.settings for insert to authenticated with check ((select public.is_admin()));
+create policy "admins update" on public.settings for update to authenticated using ((select public.is_admin())) with check ((select public.is_admin()));
+create policy "admins insert" on public.programs for insert to authenticated with check ((select public.is_admin()));
+create policy "admins update" on public.programs for update to authenticated using ((select public.is_admin())) with check ((select public.is_admin()));
+create policy "admins delete" on public.programs for delete to authenticated using ((select public.is_admin()));
+create policy "admins insert" on public.batches for insert to authenticated with check ((select public.is_admin()));
+create policy "admins update" on public.batches for update to authenticated using ((select public.is_admin())) with check ((select public.is_admin()));
+create policy "admins delete" on public.batches for delete to authenticated using ((select public.is_admin()));
 create policy "admins only" on public.students for all to authenticated using ((select public.is_admin())) with check ((select public.is_admin()));
 create policy "admins only" on public.payments for all to authenticated using ((select public.is_admin())) with check ((select public.is_admin()));
 create policy "admins only" on public.leads for all to authenticated using ((select public.is_admin())) with check ((select public.is_admin()));

@@ -10,3 +10,4 @@ insert into public.batches (id, program_id, name, days, start_time, end_time, fe
 insert into public.batches (id, program_id, name, days, start_time, end_time, fee, capacity, visible, sort) values ('dance-kids', 'dance', '{"en":"Kids","gu":"બાળકો"}'::jsonb, '{2,4,6}', '17:00', '18:00', 1500, 20, true, 3) on conflict (id) do nothing;
 insert into public.batches (id, program_id, name, days, start_time, end_time, fee, capacity, visible, sort) values ('dance-adults', 'dance', '{"en":"Adults","gu":"મોટા"}'::jsonb, '{1,3,5}', '19:00', '20:30', 1500, 25, true, 4) on conflict (id) do nothing;
 insert into public.batches (id, program_id, name, days, start_time, end_time, fee, capacity, visible, sort) values ('wed-event', 'wedding', '{"en":"Per event","gu":"પ્રતિ પ્રસંગ"}'::jsonb, '{}', '', '', 0, 0, true, 5) on conflict (id) do nothing;
+-- The first owner is added by hand: insert into public.admins (name, email, role) values ('<name>', '<email>', 'owner');
