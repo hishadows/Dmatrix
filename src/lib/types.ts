@@ -78,6 +78,8 @@ export interface Settings {
   templates: {
     feeReminder: Text;
     welcome: Text;
+    batchUpdate: Text;
+    newBatch: Text;
   };
   admins: Admin[];
 }

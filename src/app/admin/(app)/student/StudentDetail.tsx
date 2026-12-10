@@ -5,10 +5,11 @@ import { PageHeader } from "@/components/AdminShell";
 import { Icon } from "@/components/icons";
 import { Avatar, Badge, Button, ButtonLink, Card, Chip, ExtLink, FeeBadge, Field, H2, Toast, inputCls } from "@/components/ui";
 import { useLang } from "@/lib/i18n";
+import { QuickMessages } from "@/components/QuickMessages";
 import { reminderLink } from "@/lib/messages";
 import { useStore } from "@/lib/store";
 import type { PayMethod } from "@/lib/types";
-import { PAY_METHODS, methodLabel, batchLong, batchOf, feeState, fillTemplate, inr, planSaving, monthKey, monthName, prettyPhone, shiftMonth, shortDate, studentLink, telLink, todayISO, waLink } from "@/lib/utils";
+import { PAY_METHODS, methodLabel, batchLong, batchOf, feeState, inr, planSaving, monthKey, monthName, prettyPhone, shiftMonth, shortDate, studentLink, telLink, todayISO, waLink } from "@/lib/utils";
 
 export default function StudentDetail() {
   const { t, lang } = useLang();
@@ -93,7 +94,6 @@ export default function StudentDetail() {
     flash(gu ? "સાચવ્યું" : "Saved");
   }
 
-  const payLinkText = fillTemplate(db.settings.templates.feeReminder[lang], { name: s.name.split(" ")[0], amount: inr(s.monthlyFee), month: monthName(month, lang), link });
   const sinceLabel = new Date(s.joinDate + "T00:00:00").toLocaleDateString("en-IN", { month: "short", year: "numeric" });
 
   return (
@@ -127,6 +127,12 @@ export default function StudentDetail() {
             <div className="md:hidden"><Button onClick={startEdit} className="w-full">{gu ? "ફેરફાર કરો" : "Edit details"}</Button></div>
           </Card>
 
+          <Card>
+            <H2>{gu ? "WhatsApp સંદેશ મોકલો" : "Send a WhatsApp message"}</H2>
+            <p className="-mt-2 text-[13px] text-muted">{gu ? "સંદેશ તૈયાર લખાયેલો ખુલશે. મોકલતા પહેલાં બદલી શકો." : "Opens WhatsApp with the message written. You can change it before sending."}</p>
+            <QuickMessages student={s} month={month} />
+          </Card>
+
           {editing && (
             <Card className="border-gold">
               <H2>{gu ? "વિગતો બદલો" : "Edit details"}</H2>
@@ -156,7 +162,6 @@ export default function StudentDetail() {
             </div>
             <div className="flex flex-wrap gap-2">
               <ExtLink kind="wa" className="min-h-9 text-[13px]" href={waLink(s.phone, link)}><Icon name="wa" size={14} strokeWidth={2.2} />{gu ? "લિંક મોકલો" : "Send link"}</ExtLink>
-              <ExtLink kind="wa" className="min-h-9 text-[13px]" href={waLink(s.phone, payLinkText)}><Icon name="wa" size={14} strokeWidth={2.2} />{gu ? "પે લિંક મોકલો" : "Send pay link"}</ExtLink>
             </div>
           </Card>
 

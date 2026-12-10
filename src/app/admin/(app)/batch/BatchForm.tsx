@@ -3,7 +3,9 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { PageHeader } from "@/components/AdminShell";
 import { Icon } from "@/components/icons";
-import { Badge, Button, Card, Chip, Field, cx, inputCls } from "@/components/ui";
+import { MessageIcon } from "@/components/QuickMessages";
+import { Avatar, Badge, Button, Card, Chip, Field, H2, cx, inputCls } from "@/components/ui";
+import { messageLink } from "@/lib/messages";
 import { useLang } from "@/lib/i18n";
 import { useStore } from "@/lib/store";
 import type { Batch } from "@/lib/types";
@@ -73,7 +75,8 @@ function Form({ batch }: { batch?: Batch }) {
     });
   };
   const toggleDay = (day: number) => set({ days: d.days.includes(day) ? d.days.filter((x) => x !== day) : [...d.days, day] });
-  const inBatch = batch ? db.students.filter((s) => s.active && s.batchId === batch.id).length : 0;
+  const members = batch ? db.students.filter((s) => s.active && s.batchId === batch.id) : [];
+  const inBatch = members.length;
 
   function validate() {
     const e: Partial<Record<keyof Draft, string>> = {};
@@ -200,6 +203,30 @@ function Form({ batch }: { batch?: Batch }) {
           {inBatch > 0 && <p className="text-xs text-muted">{gu ? `${inBatch} વિદ્યાર્થીઓ આ બેચમાં છે, એટલે કાઢી શકાય નહીં. જરૂર હોય તો છુપાવો.` : `${inBatch} students are in this batch, so it can't be deleted. Hide it instead.`}</p>}
         </form>
       </Card>
+      {batch && members.length > 0 && (
+        <Card className="max-w-2xl">
+          <div className="flex items-center gap-3">
+            <MessageIcon icon="megaphone" color="#38bdf8" />
+            <div className="min-w-0">
+              <H2>{gu ? "આ બેચને અપડેટ મોકલો" : "Send this batch an update"}</H2>
+              <p className="text-[13px] text-muted">{gu ? "દરેક નામ પર ટેપ કરો, WhatsApp તૈયાર સંદેશ સાથે ખુલશે." : "Tap each name. WhatsApp opens with the update message ready."}</p>
+            </div>
+          </div>
+          <ul className="flex flex-col">
+            {members.map((s) => (
+              <li key={s.id}>
+                <a href={messageLink(db, s, lang, "update")} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 border-b border-line py-2.5 last:border-0">
+                  <Avatar name={s.name} size={36} photo={s.photoUrl} />
+                  <span className="min-w-0 flex-1 truncate text-[15px] font-semibold">{s.name}</span>
+                  <span className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[13px] font-bold" style={{ background: "#38bdf822", color: "#38bdf8" }}>
+                    <Icon name="wa" size={14} strokeWidth={2.2} />{gu ? "મોકલો" : "Send"}
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </Card>
+      )}
     </>
   );
 }

@@ -111,6 +111,14 @@ export function baseDB(): DB {
           en: "Hi {name}, a gentle reminder that your DMatrix fee of {amount} for {month} is due. Pay here: {link} Thank you!",
           gu: "નમસ્તે {name}, {month} માટે તમારી DMatrix ફી {amount} બાકી છે. અહીં ચૂકવો: {link} આભાર!",
         },
+        batchUpdate: {
+          en: "Hi {name}, an update about your DMatrix batch ({batch}): \n\n[write the update here]\n\nThank you!",
+          gu: "નમસ્તે {name}, તમારી DMatrix બેચ ({batch}) વિશે અપડેટ: \n\n[અહીં અપડેટ લખો]\n\nઆભાર!",
+        },
+        newBatch: {
+          en: "Hi {name}! 🎉 A new batch is starting at DMatrix: \n\n[program, days and time]\n\nJoin or share with friends: {join}",
+          gu: "નમસ્તે {name}! 🎉 DMatrix માં નવી બેચ શરૂ થાય છે: \n\n[પ્રોગ્રામ, દિવસ અને સમય]\n\nજોડાવા અથવા મિત્રો સાથે શેર કરવા: {join}",
+        },
         welcome: {
           en: "Hi {name}, welcome to DMatrix! Your batch: {batch}. Monthly fee {amount}, due on the {dueDay}th. Your page: {link}",
           gu: "નમસ્તે {name}, DMatrix માં આપનું સ્વાગત છે! તમારી બેચ: {batch}. માસિક ફી {amount}, દર મહિને {dueDay} તારીખે. તમારું પેજ: {link}",

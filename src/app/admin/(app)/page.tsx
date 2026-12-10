@@ -17,7 +17,7 @@ export default function AdminHome() {
   const month = monthKey(now);
   const active = db.students.filter((s) => s.active);
   const states = active.map((s) => ({ s, st: feeState(db, s, month) }));
-  const due = states.filter((x) => x.st.kind === "late" || x.st.kind === "today").sort((a, b) => (b.st.kind === "late" ? b.st.days : 0) - (a.st.kind === "late" ? a.st.days : 0));
+  const due = states.filter((x) => x.st.kind === "late" || x.st.kind === "today");
   const collected = db.payments.filter((p) => p.month === month).reduce((n, p) => n + p.amount, 0);
   const dueAmount = due.reduce((n, x) => n + x.s.monthlyFee, 0);
   const dow = now.getDay();

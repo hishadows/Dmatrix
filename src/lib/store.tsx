@@ -1,5 +1,5 @@
 "use client";
-import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { fromBatch, fromPayment, fromStudent, toBatch, toLead, toPayment, toProgram, toStudent } from "./rows";
 import { baseDB } from "./seed";
 import { supabase } from "./supabase";
@@ -58,7 +58,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       ...d,
       programs: p.data.map(toProgram),
       batches: b.data.map(toBatch),
-      settings: s.data ? { ...d.settings, ...(s.data.data as Settings), admins: d.settings.admins } : d.settings,
+      settings: s.data ? { ...d.settings, ...(s.data.data as Settings), templates: { ...d.settings.templates, ...((s.data.data as Settings).templates ?? {}) }, admins: d.settings.admins } : d.settings,
     }));
   }, []);
 
@@ -130,8 +130,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     [loadPublic, loadAdmin],
   );
 
+  // Students are always listed A to Z.
+  const view = useMemo(() => ({ ...db, students: [...db.students].sort((a, b) => a.name.localeCompare(b.name, "en", { sensitivity: "base" })) }), [db]);
+
   const store: Store = {
-    db,
+    db: view,
     ready,
     admin,
     login: async (email, password) => {

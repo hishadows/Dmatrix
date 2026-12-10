@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { PageHeader } from "@/components/AdminShell";
 import { Icon } from "@/components/icons";
+import { TemplateEditor } from "@/components/TemplateEditor";
 import { Avatar, Badge, Button, Card, Field, H2, LangToggle, Toast, inputCls } from "@/components/ui";
 import { useLang } from "@/lib/i18n";
 import { useStore } from "@/lib/store";
@@ -43,6 +44,7 @@ export default function MorePage() {
           </p>
           <Button kind="primary" onClick={() => save()}>{t("save")}</Button>
         </Card>
+
 
 
         <Card>
@@ -111,6 +113,8 @@ export default function MorePage() {
             <Icon name="out" size={18} />{t("logout")}
           </button>
         </Card>
+
+        <TemplateEditor settings={s} onSave={(next) => { setS(next); save(next); }} />
       </div>
       <Toast message={toast} />
     </>
