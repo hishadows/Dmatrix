@@ -1,0 +1,211 @@
+"use client";
+import { useSearchParams } from "next/navigation";
+import { useState } from "react";
+import { PageHeader } from "@/components/AdminShell";
+import { Icon } from "@/components/icons";
+import { Avatar, Badge, Button, ButtonLink, Card, Chip, ExtLink, FeeBadge, Field, H2, Toast, inputCls } from "@/components/ui";
+import { useLang } from "@/lib/i18n";
+import { reminderLink } from "@/lib/messages";
+import { useStore } from "@/lib/store";
+import type { PayMethod } from "@/lib/types";
+import { batchLong, batchOf, feeState, fillTemplate, inr, monthKey, monthName, prettyPhone, shiftMonth, shortDate, studentLink, telLink, todayISO, waLink } from "@/lib/utils";
+
+const METHOD_LABEL: Record<PayMethod, { en: string; gu: string }> = {
+  cash: { en: "Cash", gu: "રોકડ" },
+  gpay: { en: "GPay", gu: "GPay" },
+  paytm: { en: "Paytm", gu: "Paytm" },
+  upi: { en: "UPI", gu: "UPI" },
+};
+
+export default function StudentDetail() {
+  const { t, lang } = useLang();
+  const { db, addPayment, removePayment, updateStudent } = useStore();
+  const id = useSearchParams().get("id");
+  const s = db.students.find((x) => x.id === id);
+  const gu = lang === "gu";
+  const [month, setMonth] = useState(monthKey());
+  const [method, setMethod] = useState<PayMethod>("cash");
+  const [amount, setAmount] = useState<string | null>(null);
+  const [paidOn, setPaidOn] = useState(todayISO());
+  const [toast, setToast] = useState<string | null>(null);
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState({ name: "", phone: "", fee: "", notes: "" });
+
+  if (!s) {
+    return (
+      <>
+        <PageHeader title={t("student")} back="/admin/students" />
+        <Card><p className="text-muted">{gu ? "વિદ્યાર્થી મળ્યા નથી." : "Student not found."}</p><ButtonLink href="/admin/students">{t("students")}</ButtonLink></Card>
+      </>
+    );
+  }
+
+  const b = batchOf(db, s);
+  const st = feeState(db, s, month);
+  const history = db.payments.filter((p) => p.studentId === s.id).sort((a, b2) => b2.month.localeCompare(a.month));
+  const link = studentLink(s.token);
+  const flash = (m: string) => {
+    setToast(m);
+    setTimeout(() => setToast(null), 2200);
+  };
+
+  function savePayment() {
+    if (!s) return;
+    addPayment({ studentId: s.id, month, amount: Number((amount ?? String(s.monthlyFee)).replace(/\D/g, "")) || s.monthlyFee, method, paidOn });
+    setAmount(null);
+    flash(gu ? "ચૂકવણી સાચવી" : "Payment saved");
+  }
+  function startEdit() {
+    if (!s) return;
+    setDraft({ name: s.name, phone: s.phone.replace(/^91/, ""), fee: String(s.monthlyFee), notes: s.notes ?? "" });
+    setEditing(true);
+  }
+  function saveEdit() {
+    if (!s) return;
+    const digits = draft.phone.replace(/\D/g, "");
+    updateStudent(s.id, {
+      name: draft.name.trim() || s.name,
+      phone: digits.length === 10 ? "91" + digits : digits || s.phone,
+      monthlyFee: Number(draft.fee.replace(/\D/g, "")) || s.monthlyFee,
+      notes: draft.notes.trim() || undefined,
+    });
+    setEditing(false);
+    flash(gu ? "સાચવ્યું" : "Saved");
+  }
+
+  const payLinkText = fillTemplate(db.settings.templates.feeReminder[lang], { name: s.name.split(" ")[0], amount: inr(s.monthlyFee), month: monthName(month, lang), link });
+  const sinceLabel = new Date(s.joinDate + "T00:00:00").toLocaleDateString("en-IN", { month: "short", year: "numeric" });
+
+  return (
+    <>
+      <PageHeader
+        title={s.name}
+        sub={`${b ? batchLong(db, b, lang) : ""} · ${gu ? "જોડાયા" : "joined"} ${sinceLabel}`}
+        back="/admin/students"
+        actions={<Button onClick={startEdit}>{gu ? "ફેરફાર" : "Edit"}</Button>}
+      />
+      <div className="grid items-start gap-5 lg:grid-cols-2">
+        <div className="flex min-w-0 flex-col gap-5">
+          <Card>
+            <div className="flex items-center gap-3.5">
+              <Avatar name={s.name} size={56} gold />
+              <div className="min-w-0">
+                <p className="truncate text-[19px] font-bold">{s.name}</p>
+                <p className="text-[13px] text-muted">{prettyPhone(s.phone)}{s.parentName ? ` · ${s.parentName}` : ""}</p>
+              </div>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <Badge kind="off">{b ? batchLong(db, b, lang) : "–"}</Badge>
+              <Badge kind="off">{inr(s.monthlyFee)} / {gu ? "મહિનો" : "month"}, {gu ? `${s.dueDay} તારીખે` : `due ${s.dueDay}th`}</Badge>
+              <Badge kind={s.active ? "paid" : "off"}>{s.active ? (gu ? "સક્રિય" : "Active") : t("inactive")}</Badge>
+            </div>
+            <div className="grid grid-cols-3 gap-2">
+              <ExtLink href={waLink(s.phone)} kind="wa" className="rounded-xl px-2 text-[13px]"><Icon name="wa" size={16} strokeWidth={2.2} />WhatsApp</ExtLink>
+              <a href={telLink(s.phone)} className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-line-2 bg-panel px-2 text-[13px] font-bold"><Icon name="phone" size={16} />{gu ? "કૉલ" : "Call"}</a>
+              <ButtonLink href={`/s/${s.token}`} className="px-2 text-[13px]"><Icon name="link" size={16} />{gu ? "લિંક" : "Link"}</ButtonLink>
+            </div>
+            <div className="md:hidden"><Button onClick={startEdit} className="w-full">{gu ? "ફેરફાર કરો" : "Edit details"}</Button></div>
+          </Card>
+
+          {editing && (
+            <Card className="border-gold">
+              <H2>{gu ? "વિગતો બદલો" : "Edit details"}</H2>
+              <Field label={gu ? "નામ" : "Name"}><input className={inputCls} value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} /></Field>
+              <Field label="WhatsApp"><input className={inputCls} value={draft.phone} inputMode="tel" onChange={(e) => setDraft({ ...draft, phone: e.target.value })} /></Field>
+              <Field label={t("monthlyFee")}><input className={inputCls} value={draft.fee} inputMode="numeric" onChange={(e) => setDraft({ ...draft, fee: e.target.value })} /></Field>
+              <Field label={gu ? "નોંધ" : "Notes"}><textarea rows={3} className={`${inputCls} py-3`} value={draft.notes} onChange={(e) => setDraft({ ...draft, notes: e.target.value })} /></Field>
+              <div className="flex flex-wrap gap-2.5">
+                <Button kind="primary" onClick={saveEdit} className="flex-1">{t("save")}</Button>
+                <Button onClick={() => setEditing(false)}>{t("cancel")}</Button>
+                <Button onClick={() => { updateStudent(s.id, { active: !s.active }); setEditing(false); }}>
+                  {s.active ? (gu ? "નિષ્ક્રિય કરો" : "Mark inactive") : (gu ? "ફરી સક્રિય કરો" : "Make active")}
+                </Button>
+              </div>
+            </Card>
+          )}
+
+          <Card>
+            <H2>{gu ? "પર્સનલ લિંક" : "Personal link"}</H2>
+            <p className="text-[13px] text-muted">{gu ? "આ લિંકથી વિદ્યાર્થી બેચ, ફી જોઈ અને ચૂકવી શકે. લૉગિનની જરૂર નથી." : "They can see their batch and fees, and pay, from this link. No login needed."}</p>
+            <div className="flex items-center gap-2 rounded-xl border border-line bg-ink py-1.5 pl-3 pr-1.5">
+              <span className="min-w-0 flex-1 truncate text-sm text-soft">{link.replace(/^https?:\/\//, "")}</span>
+              <Button className="min-h-9" onClick={() => navigator.clipboard?.writeText(link).then(() => flash(gu ? "કૉપી થયું" : "Copied"))}>
+                <Icon name="copy" size={16} />{gu ? "કૉપી" : "Copy"}
+              </Button>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <ExtLink kind="wa" className="min-h-9 text-[13px]" href={waLink(s.phone, link)}><Icon name="wa" size={14} strokeWidth={2.2} />{gu ? "લિંક મોકલો" : "Send link"}</ExtLink>
+              <ExtLink kind="wa" className="min-h-9 text-[13px]" href={waLink(s.phone, payLinkText)}><Icon name="wa" size={14} strokeWidth={2.2} />{gu ? "પે લિંક મોકલો" : "Send pay link"}</ExtLink>
+            </div>
+          </Card>
+
+          {s.notes && (
+            <Card>
+              <H2>{gu ? "નોંધ" : "Notes"}</H2>
+              <p className="text-sm leading-relaxed text-soft">{s.notes}</p>
+            </Card>
+          )}
+        </div>
+
+        <div className="flex min-w-0 flex-col gap-5">
+          <Card className="border-gold">
+            <div className="flex items-center justify-between gap-2">
+              <button type="button" aria-label="Previous month" onClick={() => setMonth(shiftMonth(month, -1))} className="flex size-10 items-center justify-center rounded-xl border border-line-2"><Icon name="back" size={16} /></button>
+              <p className="text-sm font-semibold">{monthName(month, lang, true)}</p>
+              <button type="button" aria-label="Next month" onClick={() => setMonth(shiftMonth(month, 1))} className="flex size-10 items-center justify-center rounded-xl border border-line-2"><Icon name="chev" size={16} /></button>
+            </div>
+            <div className="flex items-start justify-between gap-2.5">
+              <div>
+                <p className="text-[13px] text-muted">{gu ? "ફી" : "Fee"}</p>
+                <p className="font-display text-[30px] font-extrabold">{inr(st.kind === "paid" ? st.payment.amount : s.monthlyFee)}</p>
+              </div>
+              <FeeBadge state={st} />
+            </div>
+            {st.kind === "paid" ? (
+              <p className="text-sm text-soft">
+                {gu ? "ચૂકવેલ" : "Paid"} {shortDate(st.payment.paidOn)} · {METHOD_LABEL[st.payment.method][lang]}
+              </p>
+            ) : (
+              <>
+                {s.active && (st.kind === "late" || st.kind === "today") && (
+                  <ExtLink kind="wa" className="min-h-9 self-start text-[13px]" href={reminderLink(db, s, lang, month)}>
+                    <Icon name="wa" size={14} strokeWidth={2.2} />{gu ? "ફી યાદ કરાવો" : "Send fee reminder"}
+                  </ExtLink>
+                )}
+                <p className="text-sm font-semibold">{gu ? "ચૂકવેલ ગણો" : "Mark as paid"}</p>
+                <div className="flex flex-wrap gap-2">
+                  {(Object.keys(METHOD_LABEL) as PayMethod[]).map((m) => <Chip key={m} on={method === m} onClick={() => setMethod(m)}>{METHOD_LABEL[m][lang]}</Chip>)}
+                </div>
+                <div className="grid grid-cols-2 gap-3">
+                  <Field label={gu ? "રકમ" : "Amount"}><input className={inputCls} inputMode="numeric" value={amount ?? String(s.monthlyFee)} onChange={(e) => setAmount(e.target.value)} /></Field>
+                  <Field label={gu ? "તારીખ" : "Paid on"}><input type="date" className={inputCls} value={paidOn} onChange={(e) => setPaidOn(e.target.value)} /></Field>
+                </div>
+                <Button kind="primary" onClick={savePayment}>{gu ? "ચૂકવણી સાચવો" : "Save payment"}</Button>
+              </>
+            )}
+          </Card>
+
+          <Card>
+            <H2>{gu ? "ચૂકવણી ઇતિહાસ" : "Payment history"}</H2>
+            {history.length === 0 && <p className="text-sm text-muted">{gu ? "હજી કોઈ ચૂકવણી નથી." : "No payments yet."}</p>}
+            <ul>
+              {history.map((p) => (
+                <li key={p.id} className="flex items-center gap-3 border-b border-line py-3 last:border-0">
+                  <div className="min-w-0 flex-1">
+                    <p className="text-sm font-semibold">{monthName(p.month, lang, true)}</p>
+                    <p className="text-xs text-muted">{shortDate(p.paidOn)} · {METHOD_LABEL[p.method][lang]}</p>
+                  </div>
+                  <span className="text-sm font-bold">{inr(p.amount)}</span>
+                  <button type="button" onClick={() => removePayment(p.id)} aria-label={gu ? "ચૂકવણી કાઢો" : `Remove ${monthName(p.month, "en")} payment`} className="flex size-9 items-center justify-center rounded-full text-muted hover:bg-line">
+                    <Icon name="trash" size={16} />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </Card>
+        </div>
+      </div>
+      <Toast message={toast} />
+    </>
+  );
+}
