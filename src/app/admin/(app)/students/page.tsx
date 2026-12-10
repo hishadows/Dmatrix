@@ -43,7 +43,7 @@ export default function StudentsPage() {
     <>
       <PageHeader
         title={t("students")}
-        sub={gu ? `${counts.all} સક્રિય · ${db.leads.length} નવા · ${counts.inactive} નિષ્ક્રિય` : `${counts.all} active · ${db.leads.length} new · ${counts.inactive} inactive`}
+        sub={gu ? `${counts.all} સક્રિય · ${counts.inactive} નિષ્ક્રિય` : `${counts.all} active · ${counts.inactive} inactive`}
         actions={
           <ButtonLink href="/admin/students/new" kind="primary">
             <Icon name="plus" size={18} strokeWidth={2.4} />
@@ -65,7 +65,6 @@ export default function StudentsPage() {
         <Chip on={filter === "all"} onClick={() => setFilter("all")}>{t("all")} {counts.all}</Chip>
         <Chip on={filter === "due"} onClick={() => setFilter("due")}>{t("feesDue")} {counts.due}</Chip>
         <Chip on={filter === "inactive"} onClick={() => setFilter("inactive")}>{t("inactive")} {counts.inactive}</Chip>
-        {db.leads.length > 0 && <Link href="/admin" className="inline-flex min-h-10 items-center rounded-full border border-line-2 px-3.5 text-sm font-semibold text-[#93c5fd]">{t("new")} {db.leads.length}</Link>}
       </div>
 
       <section className="rounded-2xl border border-line bg-panel px-4 py-2 md:px-5">

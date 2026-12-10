@@ -12,9 +12,7 @@ import { inr, monthKey, newToken, normalizePhone, planSaving, time12, todayISO, 
 const METHODS: { id: PayMethod | "none"; en: string; gu: string }[] = [
   { id: "none", en: "Not paid yet", gu: "હજી બાકી" },
   { id: "cash", en: "Cash", gu: "રોકડ" },
-  { id: "gpay", en: "GPay", gu: "GPay" },
-  { id: "paytm", en: "Paytm", gu: "Paytm" },
-  { id: "upi", en: "UPI", gu: "UPI" },
+  { id: "phonepe", en: "PhonePe", gu: "PhonePe" },
 ];
 
 export default function AddStudentForm() {

@@ -1,6 +1,6 @@
 export type Lang = "en" | "gu";
 export type Text = { en: string; gu: string };
-export type PayMethod = "cash" | "gpay" | "paytm" | "upi";
+export type PayMethod = "cash" | "phonepe" | "gpay" | "paytm" | "upi";
 export type AgeGroup = "adult" | "teen" | "kid";
 
 export interface Program {

@@ -3,15 +3,15 @@ import Link from "next/link";
 import { useState } from "react";
 import { PageHeader } from "@/components/AdminShell";
 import { Icon } from "@/components/icons";
-import { Avatar, Badge, ButtonLink, Card, FeeBadge, H2, Stat, WaButton } from "@/components/ui";
+import { Avatar, ButtonLink, Card, FeeBadge, H2, Stat, WaButton } from "@/components/ui";
 import { useLang } from "@/lib/i18n";
 import { reminderLink } from "@/lib/messages";
 import { useStore } from "@/lib/store";
-import { batchLabel, feeState, inr, monthKey, monthName, time12, waLink } from "@/lib/utils";
+import { batchLabel, feeState, inr, monthKey, monthName, time12 } from "@/lib/utils";
 
 export default function AdminHome() {
   const { t, lang, tx } = useLang();
-  const { db, removeLead } = useStore();
+  const { db } = useStore();
   const [now] = useState(() => new Date());
   const month = monthKey(now);
   const active = db.students.filter((s) => s.active);
@@ -19,8 +19,6 @@ export default function AdminHome() {
   const due = states.filter((x) => x.st.kind === "late" || x.st.kind === "today").sort((a, b) => (b.st.kind === "late" ? b.st.days : 0) - (a.st.kind === "late" ? a.st.days : 0));
   const collected = db.payments.filter((p) => p.month === month).reduce((n, p) => n + p.amount, 0);
   const dueAmount = due.reduce((n, x) => n + x.s.monthlyFee, 0);
-  const weekAgo = now.getTime() - 7 * 86400000;
-  const newLeads = db.leads.filter((l) => new Date(l.createdAt).getTime() > weekAgo);
   const dow = now.getDay();
   const today = db.batches.filter((b) => b.days.includes(dow)).sort((a, b) => a.start.localeCompare(b.start));
   const gu = lang === "gu";
@@ -55,11 +53,10 @@ export default function AdminHome() {
         </ButtonLink>
       </div>
 
-      <div className="grid grid-cols-2 gap-2.5 md:grid-cols-4 md:gap-4">
+      <div className="grid grid-cols-3 gap-2.5 md:gap-4">
         <Stat label={t("activeStudents")} value={String(active.length)} sub={gu ? `${db.batches.length} બેચમાં` : `in ${db.batches.length} batches`} />
         <Stat label={t("collected")} value={inr(collected)} sub={monthName(month, lang)} />
         <Stat label={t("feesDue")} value={inr(dueAmount)} sub={gu ? `${due.length} વિદ્યાર્થીઓ` : `${due.length} students`} highlight />
-        <Stat label={t("newJoins")} value={String(newLeads.length)} sub={t("thisWeek")} />
       </div>
 
       <div className="grid items-start gap-5 lg:grid-cols-[1.6fr_1fr]">
@@ -86,31 +83,6 @@ export default function AdminHome() {
         </Card>
 
         <div className="flex min-w-0 flex-col gap-5">
-          <Card>
-            <div className="flex items-center justify-between">
-              <H2>{t("newJoins")}</H2>
-              {db.leads.length > 0 && <Badge kind="new">{db.leads.length} {t("new")}</Badge>}
-            </div>
-            {db.leads.length === 0 && <p className="text-sm text-muted">{gu ? "હમણાં કોઈ નવું નથી." : "No new joins right now."}</p>}
-            <ul>
-              {db.leads.map((l) => (
-                <li key={l.id} className="flex items-center gap-2.5 border-b border-line py-2 last:border-0">
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-semibold">{l.name}</p>
-                    <p className="truncate text-xs text-muted">
-                      {l.interest} · {new Date(l.createdAt).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}
-                      {l.note ? ` · ${l.note}` : ""}
-                    </p>
-                  </div>
-                  <WaButton href={waLink(l.phone)} label={`WhatsApp ${l.name}`} compact />
-                  <ButtonLink href={`/admin/students/new?lead=${l.id}`} className="min-h-9 px-2.5 text-[13px]">{t("add")}</ButtonLink>
-                  <button type="button" onClick={() => removeLead(l.id)} aria-label={`${t("dismiss")} ${l.name}`} className="flex size-9 items-center justify-center rounded-full text-muted hover:bg-line">
-                    <Icon name="x" size={16} />
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </Card>
           <Card>
             <H2>{t("todaysBatches")}</H2>
             {today.length === 0 && <p className="text-sm text-muted">{t("noClassToday")}</p>}

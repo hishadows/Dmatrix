@@ -1,4 +1,4 @@
-import type { Batch, DB, Lang, Payment, Program, Student } from "./types";
+import type { Batch, DB, Lang, PayMethod, Payment, Program, Student } from "./types";
 
 export const inr = (n: number) => "₹" + n.toLocaleString("en-IN");
 
@@ -131,3 +131,14 @@ export function planSaving(fee: number, fee3: number) {
   if (!fee || !fee3 || fee3 >= full) return null;
   return { full, save: full - fee3, pct: Math.round(((full - fee3) / full) * 100) };
 }
+
+/** Methods offered when recording a payment. Older records may still show GPay, Paytm or UPI. */
+export const PAY_METHODS: PayMethod[] = ["cash", "phonepe"];
+const METHOD_NAMES: Record<PayMethod, { en: string; gu: string }> = {
+  cash: { en: "Cash", gu: "રોકડ" },
+  phonepe: { en: "PhonePe", gu: "PhonePe" },
+  gpay: { en: "GPay", gu: "GPay" },
+  paytm: { en: "Paytm", gu: "Paytm" },
+  upi: { en: "UPI", gu: "UPI" },
+};
+export const methodLabel = (m: PayMethod, lang: Lang) => (METHOD_NAMES[m] ?? METHOD_NAMES.upi)[lang];

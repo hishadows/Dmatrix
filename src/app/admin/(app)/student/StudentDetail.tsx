@@ -8,14 +8,7 @@ import { useLang } from "@/lib/i18n";
 import { reminderLink } from "@/lib/messages";
 import { useStore } from "@/lib/store";
 import type { PayMethod } from "@/lib/types";
-import { batchLong, batchOf, feeState, fillTemplate, inr, planSaving, monthKey, monthName, prettyPhone, shiftMonth, shortDate, studentLink, telLink, todayISO, waLink } from "@/lib/utils";
-
-const METHOD_LABEL: Record<PayMethod, { en: string; gu: string }> = {
-  cash: { en: "Cash", gu: "રોકડ" },
-  gpay: { en: "GPay", gu: "GPay" },
-  paytm: { en: "Paytm", gu: "Paytm" },
-  upi: { en: "UPI", gu: "UPI" },
-};
+import { PAY_METHODS, methodLabel, batchLong, batchOf, feeState, fillTemplate, inr, planSaving, monthKey, monthName, prettyPhone, shiftMonth, shortDate, studentLink, telLink, todayISO, waLink } from "@/lib/utils";
 
 export default function StudentDetail() {
   const { t, lang } = useLang();
@@ -174,7 +167,7 @@ export default function StudentDetail() {
             </div>
             {st.kind === "paid" ? (
               <p className="text-sm text-soft">
-                {gu ? "ચૂકવેલ" : "Paid"} {shortDate(st.payment.paidOn)} · {METHOD_LABEL[st.payment.method][lang]}
+                {gu ? "ચૂકવેલ" : "Paid"} {shortDate(st.payment.paidOn)} · {methodLabel(st.payment.method, lang)}
               </p>
             ) : (
               <>
@@ -192,9 +185,9 @@ export default function StudentDetail() {
                 )}
                 {months === 3 && fee3 > 0 && <p className="text-xs text-muted">{gu ? `${monthName(month, lang)} થી ${monthName(shiftMonth(month, 2), lang)} સુધી ચૂકવેલ ગણાશે.` : `Covers ${monthName(month, lang)} to ${monthName(shiftMonth(month, 2), lang)}.`}</p>}
                 <div className="flex flex-wrap gap-2">
-                  {(Object.keys(METHOD_LABEL) as PayMethod[]).map((m) => <Chip key={m} on={method === m} onClick={() => setMethod(m)}>{METHOD_LABEL[m][lang]}</Chip>)}
+                  {PAY_METHODS.map((m) => <Chip key={m} on={method === m} onClick={() => setMethod(m)}>{methodLabel(m, lang)}</Chip>)}
                 </div>
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <Field label={gu ? "રકમ" : "Amount"}><input className={inputCls} inputMode="numeric" value={amount ?? String(defaultAmount)} onChange={(e) => setAmount(e.target.value)} /></Field>
                   <Field label={gu ? "તારીખ" : "Paid on"}><input type="date" className={inputCls} value={paidOn} onChange={(e) => setPaidOn(e.target.value)} /></Field>
                 </div>
@@ -211,7 +204,7 @@ export default function StudentDetail() {
                 <li key={p.id} className="flex items-center gap-3 border-b border-line py-3 last:border-0">
                   <div className="min-w-0 flex-1">
                     <p className="text-sm font-semibold">{monthName(p.month, lang, true)}</p>
-                    <p className="text-xs text-muted">{shortDate(p.paidOn)} · {METHOD_LABEL[p.method][lang]}</p>
+                    <p className="text-xs text-muted">{shortDate(p.paidOn)} · {methodLabel(p.method, lang)}</p>
                   </div>
                   <span className="text-sm font-bold">{inr(p.amount)}</span>
                   <button type="button" onClick={() => removePayment(p.id)} aria-label={gu ? "ચૂકવણી કાઢો" : `Remove ${monthName(p.month, "en")} payment`} className="flex size-9 items-center justify-center rounded-full text-muted hover:bg-line">

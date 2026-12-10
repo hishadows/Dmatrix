@@ -5,15 +5,7 @@ import { Icon } from "@/components/icons";
 import { Badge, Card, ExtLink, FeeBadge, H2, LangToggle, Logo } from "@/components/ui";
 import { useLang } from "@/lib/i18n";
 import { useStore } from "@/lib/store";
-import type { PayMethod } from "@/lib/types";
-import { batchLong, batchOf, feeState, inr, monthKey, monthName, planSaving, shortDate, upiLink, waLink } from "@/lib/utils";
-
-const METHOD: Record<PayMethod, { en: string; gu: string }> = {
-  cash: { en: "Cash", gu: "રોકડ" },
-  gpay: { en: "GPay", gu: "GPay" },
-  paytm: { en: "Paytm", gu: "Paytm" },
-  upi: { en: "UPI", gu: "UPI" },
-};
+import { methodLabel, batchLong, batchOf, feeState, inr, monthKey, monthName, planSaving, shortDate, upiLink, waLink } from "@/lib/utils";
 
 export default function StudentPortal({ token }: { token: string }) {
   const { lang } = useLang();
@@ -149,7 +141,7 @@ export default function StudentPortal({ token }: { token: string }) {
                 {history.slice(0, 6).map((p) => (
                   <li key={p.id} className="flex justify-between gap-2 border-b border-line py-2.5 text-sm last:border-0">
                     <span>{monthName(p.month, lang)}</span>
-                    <span className="text-muted">{shortDate(p.paidOn)} · {METHOD[p.method][lang]}</span>
+                    <span className="text-muted">{shortDate(p.paidOn)} · {methodLabel(p.method, lang)}</span>
                     <span className="font-bold">{inr(p.amount)}</span>
                   </li>
                 ))}

@@ -4,13 +4,12 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { PageHeader } from "@/components/AdminShell";
 import { Icon } from "@/components/icons";
-import { Avatar, Badge, Button, Card, Chip, Field, H2, LangToggle, Toast, inputCls } from "@/components/ui";
+import { Avatar, Badge, Button, Card, Field, H2, LangToggle, Toast, inputCls } from "@/components/ui";
 import { useLang } from "@/lib/i18n";
 import { useStore } from "@/lib/store";
-import type { Lang, Settings } from "@/lib/types";
+import type { Settings } from "@/lib/types";
 import { normalizePhone, uid } from "@/lib/utils";
 
-type Tpl = keyof Settings["templates"];
 
 export default function MorePage() {
   const { t, lang } = useLang();
@@ -18,8 +17,6 @@ export default function MorePage() {
   const router = useRouter();
   const gu = lang === "gu";
   const [s, setS] = useState<Settings>(db.settings);
-  const [tpl, setTpl] = useState<Tpl>("feeReminder");
-  const [tplLang, setTplLang] = useState<Lang>("en");
   const [newAdmin, setNewAdmin] = useState({ name: "", email: "" });
   const [toast, setToast] = useState<string | null>(null);
 
@@ -47,29 +44,6 @@ export default function MorePage() {
           <Button kind="primary" onClick={() => save()}>{t("save")}</Button>
         </Card>
 
-        <Card>
-          <H2>{gu ? "WhatsApp સંદેશા" : "WhatsApp messages"}</H2>
-          <div className="flex flex-wrap gap-2">
-            <Chip on={tpl === "feeReminder"} onClick={() => setTpl("feeReminder")}>{gu ? "ફી રિમાઇન્ડર" : "Fee reminder"}</Chip>
-            <Chip on={tpl === "welcome"} onClick={() => setTpl("welcome")}>{gu ? "સ્વાગત" : "Welcome"}</Chip>
-          </div>
-          <div className="flex gap-2">
-            <Chip on={tplLang === "en"} onClick={() => setTplLang("en")}>English</Chip>
-            <Chip on={tplLang === "gu"} onClick={() => setTplLang("gu")}>ગુજરાતી</Chip>
-          </div>
-          <textarea
-            rows={5}
-            aria-label={gu ? "સંદેશ" : "Message text"}
-            className={`${inputCls} py-3 leading-relaxed`}
-            value={s.templates[tpl][tplLang]}
-            onChange={(e) => setS({ ...s, templates: { ...s.templates, [tpl]: { ...s.templates[tpl], [tplLang]: e.target.value } } })}
-          />
-          <p className="text-xs text-muted">
-            {"{name} {amount} {month} {link}"}
-            {tpl === "welcome" ? " {batch} {dueDay}" : ""} {gu ? "આપમેળે ભરાય છે." : "fill in automatically."}
-          </p>
-          <Button kind="primary" onClick={() => save()}>{gu ? "સંદેશ સાચવો" : "Save message"}</Button>
-        </Card>
 
         <Card>
           <H2>{gu ? "એડમિન" : "Admins"}</H2>
