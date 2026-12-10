@@ -253,6 +253,7 @@ export default function PublicHome() {
 
       <footer className={cx("flex flex-wrap justify-between gap-2 border-t border-[#1f1f23] py-5 text-[13px] text-muted", wrap)}>
         <span>© {st.studioName}, Patan</span>
+        <span className="text-[11px] text-muted/70">Music samples: <a href="https://github.com/gleitz/midi-js-soundfonts" className="underline">FluidR3 GM</a>, <a href="https://creativecommons.org/licenses/by/3.0/" className="underline">CC BY 3.0</a></span>
         <Link href="/admin/login" className="text-gold">{gu ? "એડમિન લૉગિન" : "Admin login"}</Link>
       </footer>
 

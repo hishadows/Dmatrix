@@ -25,7 +25,7 @@ export function SoundLayer({ gu }: { gu: boolean }) {
     if (!wantsOn || on) return;
     const go = () => {
       beat.current ??= new Beat();
-      beat.current.start();
+      beat.current.start().catch(() => {});
       setOn(true);
     };
     // iPhones only unlock audio on a finished tap (touchend/click), not on touch start.
@@ -56,7 +56,7 @@ export function SoundLayer({ gu }: { gu: boolean }) {
     if (!on) return;
     const vis = () => {
       if (document.hidden) beat.current?.stop();
-      else beat.current?.start();
+      else beat.current?.start().catch(() => {});
     };
     document.addEventListener("visibilitychange", vis);
     return () => document.removeEventListener("visibilitychange", vis);
@@ -72,7 +72,7 @@ export function SoundLayer({ gu }: { gu: boolean }) {
       setWantsOn(false);
       try { localStorage.setItem(KEY, "off"); } catch {}
     } else {
-      beat.current.start();
+      beat.current.start().catch(() => {});
       setOn(true);
       setWantsOn(true);
       try { localStorage.setItem(KEY, "on"); } catch {}
