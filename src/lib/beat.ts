@@ -1,7 +1,7 @@
 /**
- * Landing page music: a short garba/Bollywood-style loop (dhol, bass, flute, strings, sitar)
- * pre-rendered to public/sound/beat.mp3 (scripts/render-beat.py), and tap sounds tap0-6.mp3
- * (6 marimba notes, then a dhol hit). Instrument samples: FluidR3 GM soundfont (CC BY 3.0).
+ * Landing page music: "Patan Pulse", DMatrix's own theme song (public/sound/patan-pulse.mp3,
+ * 96 kbps, streams as it plays, loops). Tap sounds tap0-6.mp3 (6 marimba notes, then a dhol hit)
+ * were made by scripts/render-beat.py from FluidR3 GM soundfont samples (CC BY 3.0).
  *
  * Uses plain <audio> elements, not Web Audio: on iPhones that plays even with the silent switch on
  * and never interrupts the page's muted videos. Files load only after the first tap.
@@ -18,17 +18,17 @@ export class Beat {
   /** Call from inside a tap handler (browsers only allow sound after a tap). */
   async start() {
     if (!this.loop) {
-      const a = new Audio("/sound/beat.mp3");
+      const a = new Audio("/sound/patan-pulse.mp3");
       a.loop = true;
       a.preload = "auto";
       a.setAttribute("playsinline", "");
-      a.volume = 0.85;
+      a.volume = 1;
       this.loop = a;
       this.taps = Array.from({ length: 7 }, (_, i) =>
         Array.from({ length: POOL }, () => {
           const t = new Audio(`/sound/tap${i}.mp3`);
           t.preload = "auto";
-          t.volume = i === 6 ? 0.7 : 0.45;
+          t.volume = i === 6 ? 0.55 : 0.3;
           return t;
         }),
       );
