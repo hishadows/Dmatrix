@@ -21,7 +21,7 @@ export default function PublicHome() {
     .map((b) => ({ fee: b.fee, fee3: b.fee3, ...planSaving(b.fee, b.fee3)! }))
     .filter((x) => x.pct)
     .sort((a, c) => c.pct - a.pct)[0];
-  const interests = [...db.programs.map((p) => p.name.en), "School trip or event", "Something else"];
+  const interests = [...db.programs.map((p) => p.name.en), "Summer camp or event", "Something else"];
   const [join, setJoin] = useState({ name: "", phone: "", interest: interests[0], msg: "" });
   const [event, setEvent] = useState({ name: "", phone: "", details: "" });
   const [sent, setSent] = useState<"join" | "event" | null>(null);
@@ -61,7 +61,7 @@ export default function PublicHome() {
         "Hi DMatrix! 🙏",
         `Name: ${event.name.trim()}`,
         `Number: +${phone}`,
-        "Interested in: School trip or event",
+        "Interested in: Summer camp or event",
         event.details.trim() && `Details: ${event.details.trim()}`,
       ].filter(Boolean).join("\n"),
     );
@@ -71,7 +71,7 @@ export default function PublicHome() {
   const nav = [
     { href: "#moments", en: "Moments", gu: "યાદો" },
     { href: "#classes", en: "Classes", gu: "ક્લાસ" },
-    { href: "#events", en: "Trips and events", gu: "પ્રવાસ અને પ્રસંગ" },
+    { href: "#events", en: "Camps and events", gu: "સમર કેમ્પ અને પ્રસંગ" },
     { href: "#visit", en: "Visit", gu: "સરનામું" },
   ];
 
@@ -101,7 +101,7 @@ export default function PublicHome() {
           <h1 className="font-display text-[42px] font-black leading-[0.98] sm:text-6xl lg:text-[84px]">{gu ? "દરેક સ્ટેપ, એક યાદ." : "Every step becomes a memory."}</h1>
           {!gu && <p className="font-gu text-2xl font-bold text-gold">દરેક સ્ટેપ, એક યાદ.</p>}
           <p className="max-w-[560px] text-[17px] leading-relaxed text-zinc-200">
-            {gu ? "ડાન્સ, ફિટનેસ, તહેવારો અને પ્રવાસ જે લોકોને જોડે છે. બાળકો, પરિવારો અને શાળાઓ માટે." : "Dance, fitness, festivals and trips that bring people together, for kids, families and schools."}
+            {gu ? "ડાન્સ, ફિટનેસ, તહેવારો અને સમર કેમ્પ જે લોકોને જોડે છે. બાળકો અને પરિવારો માટે." : "Dance, fitness, festivals and summer camps that bring people together, for kids and families."}
           </p>
           <div className="flex flex-wrap gap-2.5">
             <a href="#join" className="inline-flex min-h-13 items-center rounded-xl bg-gold px-6 font-extrabold text-on-gold">{gu ? "ફ્રી ટ્રાયલ બુક કરો" : "Book a free trial"}</a>
@@ -116,7 +116,7 @@ export default function PublicHome() {
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
             <h2 className="font-display text-3xl font-extrabold lg:text-[42px]">{gu ? "સાથે જીવેલી પળો" : "Moments we share"}</h2>
-            <p className="mt-1.5 text-[15px] text-muted">{gu ? "અમારા ક્લાસ, શો અને પ્રવાસના સાચા ફોટા અને વિડિયો." : "Real photos and videos from our classes, shows and trips."}</p>
+            <p className="mt-1.5 text-[15px] text-muted">{gu ? "અમારા ક્લાસ, શો અને સમર કેમ્પના સાચા ફોટા અને વિડિયો." : "Real photos and videos from our classes, shows and summer camps."}</p>
           </div>
           <a href={st.instagram} target="_blank" rel="noopener noreferrer" className="text-sm font-bold text-gold">{gu ? "Instagram પર વધુ જુઓ" : "See more on Instagram"}</a>
         </div>
@@ -184,12 +184,12 @@ export default function PublicHome() {
         </div>
       </section>
 
-      {/* Trips and events */}
+      {/* Camps and events */}
       <section id="events" className="mx-4 my-6 flex flex-col gap-6 rounded-[28px] bg-gold p-5 text-on-gold sm:mx-8 sm:p-10 lg:mx-14 lg:p-12">
         <div className="flex max-w-[760px] flex-col gap-2.5">
-          <p className="text-xs font-bold uppercase tracking-[2px]">{gu ? "પ્રવાસ અને પ્રસંગ" : "Trips and events"}</p>
+          <p className="text-xs font-bold uppercase tracking-[2px]">{gu ? "સમર કેમ્પ અને પ્રસંગ" : "Camps and events"}</p>
           <h2 className="font-display text-3xl font-black leading-tight lg:text-[44px]">{gu ? "એવા દિવસો જેની વાતો વર્ષો સુધી થાય." : "We plan the days people talk about for years."}</h2>
-          <p className="text-base leading-relaxed">{gu ? "સ્કૂલ ટ્રિપ, તહેવારોની ઉજવણી અને લગ્નના ડાન્સ, શરૂઆતથી અંત સુધી અમારી ટીમ દ્વારા." : "School trips, festival celebrations and wedding dances, organised end to end by our team."}</p>
+          <p className="text-base leading-relaxed">{gu ? "સમર કેમ્પ, તહેવારોની ઉજવણી અને લગ્નના ડાન્સ, શરૂઆતથી અંત સુધી અમારી ટીમ દ્વારા." : "Summer camps, festival celebrations and wedding dances, organised end to end by our team."}</p>
         </div>
         <div className="grid gap-4 md:grid-cols-3">
           {EVENTS.map((ev) => (
@@ -223,7 +223,7 @@ export default function PublicHome() {
             <select className={inputCls} value={join.interest} onChange={(e) => setJoin({ ...join, interest: e.target.value })}>
               {interests.map((i) => {
                 const p = db.programs.find((x) => x.name.en === i);
-                return <option key={i} value={i}>{p ? tx(p.name) : gu ? "સ્કૂલ ટ્રિપ અથવા પ્રસંગ" : i}</option>;
+                return <option key={i} value={i}>{p ? tx(p.name) : gu ? "સમર કેમ્પ અથવા પ્રસંગ" : i}</option>;
               })}
             </select>
           </Field>
