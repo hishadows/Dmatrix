@@ -11,7 +11,8 @@ const gujarati = Hind_Vadodara({ variable: "--font-gujarati", subsets: ["gujarat
 export const metadata: Metadata = {
   title: "DMatrix Dance Academy, Patan",
   description: "Dance, aerobics, yoga, wedding choreography, school trips and events in Patan, Gujarat.",
-  icons: { icon: "/logo.jpg" },
+  applicationName: "DMatrix",
+  appleWebApp: { capable: true, title: "DMatrix", statusBarStyle: "black" },
 };
 
 export const viewport: Viewport = { themeColor: "#0e0e10" };

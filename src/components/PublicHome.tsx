@@ -100,7 +100,7 @@ export default function PublicHome() {
           </p>
           <div className="flex flex-wrap gap-2.5">
             <a href="#join" className="inline-flex min-h-13 items-center rounded-xl bg-gold px-6 font-extrabold text-ink">{gu ? "ફ્રી ટ્રાયલ બુક કરો" : "Book a free trial"}</a>
-            <a href={hello} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-13 items-center gap-2 rounded-xl bg-wa px-5 font-extrabold text-ink"><Icon name="wa" size={18} strokeWidth={2.2} />{gu ? "WhatsApp પર વાત કરો" : "Chat on WhatsApp"}</a>
+            <a href={hello} target="_blank" rel="noopener noreferrer" className="hidden min-h-13 md:inline-flex items-center gap-2 rounded-xl bg-wa px-5 font-extrabold text-ink"><Icon name="wa" size={18} strokeWidth={2.2} />{gu ? "WhatsApp પર વાત કરો" : "Chat on WhatsApp"}</a>
             <a href="#moments" className="inline-flex min-h-13 items-center rounded-xl border border-line-2 bg-ink/60 px-5 font-bold">{gu ? "અમારી યાદો જુઓ" : "Watch our moments"}</a>
           </div>
         </div>
