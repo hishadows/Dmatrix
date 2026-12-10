@@ -39,11 +39,8 @@ export function AdminShell({ children }: { children: ReactNode }) {
     <div className="flex min-h-screen flex-col md:flex-row">
       <aside className="sticky top-0 hidden h-screen w-60 shrink-0 flex-col gap-1 border-r border-line bg-panel-2 px-3.5 py-5 md:flex">
         <Link href="/admin" className="flex items-center gap-2.5 px-1.5 pb-4">
-          <Logo size={48} />
-          <div>
-            <p className="font-extrabold">DMatrix</p>
-            <p className="text-xs text-muted">Admin</p>
-          </div>
+          <Logo size={52} />
+          <span className="rounded-md bg-line px-1.5 py-0.5 text-[11px] font-bold text-muted">Admin</span>
         </Link>
         <ButtonLink href="/admin/students/new" kind="primary" className="mb-3.5">
           <Icon name="plus" size={18} strokeWidth={2.4} />
@@ -97,7 +94,7 @@ export function PageHeader({ title, sub, actions, back }: { title: string; sub?:
             <Icon name="back" />
           </Link>
         ) : (
-          <Logo size={40} />
+          <Logo size={36} />
         )}
         <h1 className="flex-1 truncate text-lg font-bold">{title}</h1>
         <LangToggle />

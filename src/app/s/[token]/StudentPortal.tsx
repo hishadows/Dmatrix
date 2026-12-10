@@ -65,7 +65,7 @@ export default function StudentPortal({ token }: { token: string }) {
     <div className="px-4 pb-10 pt-5">
       <div className="mx-auto flex max-w-[920px] flex-col gap-5">
         <div className="flex items-center justify-between">
-          <Logo size={52} className="rounded-xl" />
+          <Logo size={50} />
           <LangToggle />
         </div>
         <div>

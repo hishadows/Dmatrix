@@ -30,7 +30,7 @@ export default function LoginPage() {
   return (
     <div className="flex min-h-screen items-center justify-center p-6">
       <form onSubmit={submit} className="flex w-full max-w-[420px] flex-col gap-4 rounded-2xl border border-line bg-panel px-7 py-8">
-        <Logo size={96} className="self-center rounded-2xl" />
+        <Logo size={80} className="self-center" />
         <div className="text-center">
           <h1 className="font-display text-[26px] font-extrabold">{gu ? "એડમિન લૉગિન" : "Admin login"}</h1>
           <p className="mt-1 text-sm text-muted">{gu ? "સ્ટુડિયો માલિક અને સ્ટાફ માટે" : "For the studio owner and staff"}</p>

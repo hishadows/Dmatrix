@@ -74,8 +74,7 @@ export default function PublicHome() {
     <div className="pb-24 md:pb-0">
       <header className={cx("flex items-center justify-between gap-3 py-3.5", wrap)}>
         <Link href="/" className="flex items-center gap-2.5">
-          <Logo size={48} />
-          <span className="hidden font-display text-xl font-black sm:inline">DMATRIX</span>
+          <Logo size={50} />
         </Link>
         <nav className="hidden gap-7 text-[15px] font-semibold lg:flex" aria-label="Sections">
           {nav.map((n) => <a key={n.href} href={n.href} className="hover:text-gold">{gu ? n.gu : n.en}</a>)}
