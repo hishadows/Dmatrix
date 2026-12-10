@@ -117,8 +117,8 @@ export function baseDB(): DB {
         },
       },
       admins: [
-        { id: "a1", name: "Studio owner", contact: "919662391920", role: "owner" },
-        { id: "a2", name: "Pranay", contact: "", role: "admin" },
+        { id: "a1", name: "Studio owner", email: "", role: "owner" },
+        { id: "a2", name: "Pranay", email: "", role: "admin" },
       ],
     },
     students: [],

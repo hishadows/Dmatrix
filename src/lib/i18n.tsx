@@ -44,7 +44,6 @@ const dict = {
   cancel: { en: "Cancel", gu: "રદ કરો" },
   logout: { en: "Log out", gu: "લૉગ આઉટ" },
   monthlyFee: { en: "Monthly fee", gu: "માસિક ફી" },
-  sampleNote: { en: "Demo mode: sample data, saved only on this device.", gu: "ડેમો: નમૂના ડેટા, ફક્ત આ ડિવાઇસ પર સચવાય છે." },
 } satisfies Record<string, Text>;
 
 export type DictKey = keyof typeof dict;

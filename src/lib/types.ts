@@ -55,6 +55,13 @@ export interface Lead {
   note?: string;
 }
 
+export interface Admin {
+  id: string;
+  name: string;
+  email: string;
+  role: "owner" | "admin";
+}
+
 export interface Settings {
   studioName: string;
   upiId: string;
@@ -68,7 +75,7 @@ export interface Settings {
     feeReminder: Text;
     welcome: Text;
   };
-  admins: { id: string; name: string; contact: string; role: "owner" | "admin" }[];
+  admins: Admin[];
 }
 
 export interface DB {

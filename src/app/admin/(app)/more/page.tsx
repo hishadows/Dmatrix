@@ -8,19 +8,19 @@ import { Avatar, Badge, Button, Card, Chip, Field, H2, LangToggle, Toast, inputC
 import { useLang } from "@/lib/i18n";
 import { useStore } from "@/lib/store";
 import type { Lang, Settings } from "@/lib/types";
-import { normalizePhone, prettyPhone, uid } from "@/lib/utils";
+import { normalizePhone, uid } from "@/lib/utils";
 
 type Tpl = keyof Settings["templates"];
 
 export default function MorePage() {
   const { t, lang } = useLang();
-  const { db, saveSettings, logout, resetDemo } = useStore();
+  const { db, saveSettings, logout } = useStore();
   const router = useRouter();
   const gu = lang === "gu";
   const [s, setS] = useState<Settings>(db.settings);
   const [tpl, setTpl] = useState<Tpl>("feeReminder");
   const [tplLang, setTplLang] = useState<Lang>("en");
-  const [newAdmin, setNewAdmin] = useState({ name: "", contact: "" });
+  const [newAdmin, setNewAdmin] = useState({ name: "", email: "" });
   const [toast, setToast] = useState<string | null>(null);
 
   const save = (next = s) => {
@@ -79,7 +79,7 @@ export default function MorePage() {
                 <Avatar name={a.name} />
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-semibold">{a.name}</p>
-                  <p className="text-xs text-muted">{a.contact ? prettyPhone(a.contact) : gu ? "પૂર્ણ ઍક્સેસ" : "Full access"}</p>
+                  <p className="text-xs text-muted">{a.email || (gu ? "પૂર્ણ ઍક્સેસ" : "Full access")}</p>
                 </div>
                 <Badge kind={a.role === "owner" ? "paid" : "off"}>{a.role === "owner" ? (gu ? "માલિક" : "Owner") : "Admin"}</Badge>
                 {a.role !== "owner" && (
@@ -96,14 +96,14 @@ export default function MorePage() {
           </ul>
           <div className="grid gap-2.5 md:grid-cols-[1fr_1fr_auto]">
             <input className={inputCls} aria-label={gu ? "નામ" : "Name"} placeholder={gu ? "નામ" : "Name"} value={newAdmin.name} onChange={(e) => setNewAdmin({ ...newAdmin, name: e.target.value })} />
-            <input className={inputCls} aria-label={gu ? "ફોન" : "Phone"} placeholder={gu ? "ફોન" : "Phone"} inputMode="tel" value={newAdmin.contact} onChange={(e) => setNewAdmin({ ...newAdmin, contact: e.target.value })} />
+            <input className={inputCls} type="email" aria-label={gu ? "ઇમેઇલ" : "Email"} placeholder={gu ? "ઇમેઇલ" : "Email"} value={newAdmin.email} onChange={(e) => setNewAdmin({ ...newAdmin, email: e.target.value })} />
             <Button
               onClick={() => {
-                if (!newAdmin.name.trim()) return;
-                const next = { ...s, admins: [...s.admins, { id: uid("a"), name: newAdmin.name.trim(), contact: normalizePhone(newAdmin.contact), role: "admin" as const }] };
+                if (!newAdmin.name.trim() || !/^\S+@\S+\.\S+$/.test(newAdmin.email.trim())) return;
+                const next = { ...s, admins: [...s.admins, { id: uid("a"), name: newAdmin.name.trim(), email: newAdmin.email.trim().toLowerCase(), role: "admin" as const }] };
                 setS(next);
                 save(next);
-                setNewAdmin({ name: "", contact: "" });
+                setNewAdmin({ name: "", email: "" });
               }}
             >
               <Icon name="plus" size={16} strokeWidth={2.4} />{gu ? "ઉમેરો" : "Add admin"}
@@ -133,21 +133,12 @@ export default function MorePage() {
             <span>{gu ? "ભાષા" : "Language"}</span>
             <LangToggle />
           </div>
-          <button type="button" onClick={() => { if (confirmReset(gu)) { resetDemo(); router.refresh(); } }} className="flex min-h-11 items-center justify-between border-b border-line text-left">
-            <span>{gu ? "ડેમો ડેટા ફરી શરૂ કરો" : "Reset demo data"}</span>
-            <Icon name="trash" size={18} />
-          </button>
-          <button type="button" onClick={() => { logout(); router.push("/admin/login"); }} className="flex min-h-11 items-center gap-2.5 font-semibold text-[#ff8fa3]">
+          <button type="button" onClick={async () => { await logout(); router.push("/admin/login"); }} className="flex min-h-11 items-center gap-2.5 font-semibold text-[#ff8fa3]">
             <Icon name="out" size={18} />{t("logout")}
           </button>
         </Card>
       </div>
-      <p className="text-xs text-muted">{t("sampleNote")}</p>
       <Toast message={toast} />
     </>
   );
-}
-
-function confirmReset(gu: boolean) {
-  return window.confirm(gu ? "બધા ફેરફારો ભૂંસાઈ જશે. ચાલુ રાખવું?" : "This clears all changes on this device and restores the sample data. Continue?");
 }

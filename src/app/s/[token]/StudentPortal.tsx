@@ -17,7 +17,16 @@ const METHOD: Record<PayMethod, { en: string; gu: string }> = {
 
 export default function StudentPortal({ token }: { token: string }) {
   const { lang } = useLang();
-  const { db, ready } = useStore();
+  const { db, ready: storeReady, loadPortal } = useStore();
+  const [loaded, setLoaded] = useState(false);
+  const ready = storeReady && loaded;
+  useEffect(() => {
+    if (!storeReady) return;
+    let alive = true;
+    loadPortal(token).then(() => alive && setLoaded(true));
+    return () => { alive = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- load once per token after the store is ready
+  }, [storeReady, token]);
   const gu = lang === "gu";
   const s = ready ? db.students.find((x) => x.token === token) : undefined;
   const month = ready ? monthKey() : "";

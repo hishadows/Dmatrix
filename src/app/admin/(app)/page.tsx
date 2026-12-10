@@ -132,7 +132,6 @@ export default function AdminHome() {
           </Card>
         </div>
       </div>
-      <p className="text-xs text-muted">{t("sampleNote")}</p>
     </>
   );
 }
