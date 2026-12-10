@@ -23,6 +23,7 @@ export default function StudentDetail() {
   const [paidOn, setPaidOn] = useState(todayISO());
   const [toast, setToast] = useState<string | null>(null);
   const [editing, setEditing] = useState(false);
+  const [editError, setEditError] = useState("");
   const [draft, setDraft] = useState({ name: "", phone: "", fee: "", notes: "" });
 
   if (!s) {
@@ -62,17 +63,24 @@ export default function StudentDetail() {
   function startEdit() {
     if (!s) return;
     setDraft({ name: s.name, phone: s.phone.replace(/^91/, ""), fee: String(s.monthlyFee), notes: s.notes ?? "" });
+    setEditError("");
     setEditing(true);
   }
   function saveEdit() {
     if (!s) return;
-    const digits = draft.phone.replace(/\D/g, "");
+    let digits = draft.phone.replace(/\D/g, "");
+    if (digits.length === 10) digits = "91" + digits;
+    const fee = Number(draft.fee.replace(/\D/g, ""));
+    if (draft.name.trim().length < 2) return setEditError(gu ? "નામ જરૂરી છે" : "Name is required");
+    if (!/^91[6-9]\d{9}$/.test(digits)) return setEditError(gu ? "સાચો 10 અંકનો WhatsApp નંબર લખો" : "Enter a valid 10-digit WhatsApp number");
+    if (draft.fee.trim() === "" || Number.isNaN(fee)) return setEditError(gu ? "માસિક ફી લખો" : "Enter the monthly fee");
     updateStudent(s.id, {
-      name: draft.name.trim() || s.name,
-      phone: digits.length === 10 ? "91" + digits : digits || s.phone,
-      monthlyFee: Number(draft.fee.replace(/\D/g, "")) || s.monthlyFee,
+      name: draft.name.trim(),
+      phone: digits,
+      monthlyFee: fee,
       notes: draft.notes.trim() || undefined,
     });
+    setEditError("");
     setEditing(false);
     flash(gu ? "સાચવ્યું" : "Saved");
   }
@@ -114,10 +122,11 @@ export default function StudentDetail() {
           {editing && (
             <Card className="border-gold">
               <H2>{gu ? "વિગતો બદલો" : "Edit details"}</H2>
-              <Field label={gu ? "નામ" : "Name"}><input className={inputCls} value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} /></Field>
-              <Field label="WhatsApp"><input className={inputCls} value={draft.phone} inputMode="tel" onChange={(e) => setDraft({ ...draft, phone: e.target.value })} /></Field>
-              <Field label={t("monthlyFee")}><input className={inputCls} value={draft.fee} inputMode="numeric" onChange={(e) => setDraft({ ...draft, fee: e.target.value })} /></Field>
+              <Field label={gu ? "નામ *" : "Name *"}><input required className={inputCls} value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} /></Field>
+              <Field label="WhatsApp *"><input required className={inputCls} value={draft.phone} inputMode="tel" onChange={(e) => setDraft({ ...draft, phone: e.target.value })} /></Field>
+              <Field label={`${t("monthlyFee")} *`}><input required className={inputCls} value={draft.fee} inputMode="numeric" onChange={(e) => setDraft({ ...draft, fee: e.target.value })} /></Field>
               <Field label={gu ? "નોંધ" : "Notes"}><textarea rows={3} className={`${inputCls} py-3`} value={draft.notes} onChange={(e) => setDraft({ ...draft, notes: e.target.value })} /></Field>
+              {editError && <p role="alert" className="rounded-xl bg-[#3a1520] p-3 text-sm font-semibold text-[#ff8fa3]">{editError}</p>}
               <div className="flex flex-wrap gap-2.5">
                 <Button kind="primary" onClick={saveEdit} className="flex-1">{t("save")}</Button>
                 <Button onClick={() => setEditing(false)}>{t("cancel")}</Button>

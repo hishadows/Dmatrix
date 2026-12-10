@@ -69,6 +69,7 @@ export default function JoinForm() {
     const ph = normalizePhone(phone);
     if (name.trim().length < 2) return setError(gu ? "તમારું પૂરું નામ લખો." : "Please enter your full name.");
     if (ph.length !== 12) return setError(gu ? "10 અંકનો WhatsApp નંબર લખો." : "Please enter a 10-digit WhatsApp number.");
+    if (age === "kid" && parent.trim().length < 2) return setError(gu ? "માતા-પિતાનું નામ લખો." : "Please enter a parent's name.");
     if (!batchId) return setError(gu ? "તમારો ક્લાસ અને બેચ પસંદ કરો." : "Please choose your class and batch.");
     setError(null);
     setBusy(true);
@@ -156,10 +157,10 @@ export default function JoinForm() {
         )}
         <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={(e) => pickPhoto(e.target.files?.[0])} />
 
-        <Field label={gu ? "પૂરું નામ" : "Full name"}>
+        <Field label={(gu ? "પૂરું નામ" : "Full name") + " *"}>
           <input className={inputCls} value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" placeholder={gu ? "તમારું નામ" : "Your name"} />
         </Field>
-        <Field label={gu ? "WhatsApp નંબર" : "WhatsApp number"}>
+        <Field label={(gu ? "WhatsApp નંબર" : "WhatsApp number") + " *"}>
           <input className={inputCls} value={phone} onChange={(e) => setPhone(e.target.value)} inputMode="tel" autoComplete="tel" placeholder="98XXX XXXXX" />
         </Field>
 
@@ -174,13 +175,13 @@ export default function JoinForm() {
           </div>
         </div>
         {age === "kid" && (
-          <Field label={gu ? "માતા-પિતાનું નામ" : "Parent's name"}>
+          <Field label={(gu ? "માતા-પિતાનું નામ" : "Parent's name") + " *"}>
             <input className={inputCls} value={parent} onChange={(e) => setParent(e.target.value)} />
           </Field>
         )}
 
         <div className="flex flex-col gap-2">
-          <p className="text-[13px] font-medium text-soft">{gu ? "તમારો ક્લાસ" : "Your class"}</p>
+          <p className="text-[13px] font-medium text-soft">{gu ? "તમારો ક્લાસ" : "Your class"} *</p>
           {!ready && <p className="text-sm text-muted">Loading…</p>}
           <div className="flex flex-wrap gap-2">
             {programs.map((p) => (

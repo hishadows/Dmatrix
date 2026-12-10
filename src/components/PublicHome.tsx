@@ -38,7 +38,7 @@ export default function PublicHome() {
   function submitJoin(e: React.FormEvent) {
     e.preventDefault();
     const phone = normalizePhone(join.phone);
-    if (!join.name.trim() || phone.length < 12) return setErr("join");
+    if (!join.name.trim() || !/^91[6-9]\d{9}$/.test(phone)) return setErr("join");
     setErr(null);
     openWa(
       [
@@ -54,7 +54,7 @@ export default function PublicHome() {
   function submitEvent(e: React.FormEvent) {
     e.preventDefault();
     const phone = normalizePhone(event.phone);
-    if (!event.name.trim() || phone.length < 12) return setErr("event");
+    if (!event.name.trim() || !/^91[6-9]\d{9}$/.test(phone)) return setErr("event");
     setErr(null);
     openWa(
       [
@@ -203,8 +203,8 @@ export default function PublicHome() {
           ))}
         </div>
         <form onSubmit={submitEvent} className="grid gap-2.5 md:grid-cols-[1fr_1fr_1.4fr_auto]">
-          <input aria-label={gu ? "તમારું નામ" : "Your name"} placeholder={gu ? "તમારું નામ" : "Your name"} value={event.name} onChange={(e) => setEvent({ ...event, name: e.target.value })} className={cx(inputCls, "border-white bg-white text-ink placeholder:text-zinc-500")} />
-          <input aria-label="WhatsApp" placeholder={gu ? "WhatsApp નંબર" : "WhatsApp number"} inputMode="tel" value={event.phone} onChange={(e) => setEvent({ ...event, phone: e.target.value })} className={cx(inputCls, "border-white bg-white text-ink placeholder:text-zinc-500")} />
+          <input aria-label={gu ? "તમારું નામ" : "Your name"} required placeholder={(gu ? "તમારું નામ" : "Your name") + " *"} value={event.name} onChange={(e) => setEvent({ ...event, name: e.target.value })} className={cx(inputCls, "border-white bg-white text-ink placeholder:text-zinc-500")} />
+          <input aria-label="WhatsApp" required placeholder={(gu ? "WhatsApp નંબર" : "WhatsApp number") + " *"} inputMode="tel" value={event.phone} onChange={(e) => setEvent({ ...event, phone: e.target.value })} className={cx(inputCls, "border-white bg-white text-ink placeholder:text-zinc-500")} />
           <input aria-label={gu ? "વિગત" : "Details"} placeholder={gu ? "શું, ક્યારે, ક્યાં?" : "What, when and where?"} value={event.details} onChange={(e) => setEvent({ ...event, details: e.target.value })} className={cx(inputCls, "border-white bg-white text-ink placeholder:text-zinc-500")} />
           <Button kind="dark" type="submit" className="min-h-12"><Icon name="wa" size={16} strokeWidth={2.2} />{gu ? "DMatrix ને મોકલો" : "Send to DMatrix"}</Button>
           {err === "event" && <p role="alert" className="text-sm font-semibold md:col-span-4">{gu ? "નામ અને 10 અંકનો નંબર લખો." : "Please add your name and a 10-digit number."}</p>}
@@ -217,8 +217,8 @@ export default function PublicHome() {
         <form id="join" onSubmit={submitJoin} className="flex scroll-mt-6 flex-col gap-3.5 rounded-2xl border border-line bg-panel p-5">
           <h2 className="font-display text-[28px] font-extrabold">{gu ? "અમારો સંપર્ક કરો" : "Contact us"}</h2>
           <p className="text-sm text-muted">{gu ? "ફોર્મ ભરો, WhatsApp તૈયાર મેસેજ સાથે ખુલશે. ફક્ત મોકલો દબાવો." : "Fill this in and WhatsApp opens with your message ready. Just press send."}</p>
-          <Field label={gu ? "નામ" : "Name"}><input className={inputCls} value={join.name} onChange={(e) => setJoin({ ...join, name: e.target.value })} placeholder={gu ? "તમારું નામ" : "Your name"} autoComplete="name" /></Field>
-          <Field label={gu ? "WhatsApp નંબર" : "WhatsApp number"}><input className={inputCls} value={join.phone} onChange={(e) => setJoin({ ...join, phone: e.target.value })} inputMode="tel" placeholder="98XXX XXXXX" autoComplete="tel" /></Field>
+          <Field label={(gu ? "નામ" : "Name") + " *"}><input required className={inputCls} value={join.name} onChange={(e) => setJoin({ ...join, name: e.target.value })} placeholder={gu ? "તમારું નામ" : "Your name"} autoComplete="name" /></Field>
+          <Field label={(gu ? "WhatsApp નંબર" : "WhatsApp number") + " *"}><input required className={inputCls} value={join.phone} onChange={(e) => setJoin({ ...join, phone: e.target.value })} inputMode="tel" placeholder="98XXX XXXXX" autoComplete="tel" /></Field>
           <Field label={gu ? "મને રસ છે" : "I'm interested in"}>
             <select className={inputCls} value={join.interest} onChange={(e) => setJoin({ ...join, interest: e.target.value })}>
               {interests.map((i) => {

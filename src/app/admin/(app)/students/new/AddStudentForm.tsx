@@ -58,7 +58,7 @@ export default function AddStudentForm() {
     e.preventDefault();
     const digits = normalizePhone(phone);
     if (!name.trim()) return setError(gu ? "નામ જરૂરી છે" : "Name is required");
-    if (digits.length < 12) return setError(gu ? "સાચો 10 અંકનો WhatsApp નંબર લખો" : "Enter a valid 10-digit WhatsApp number");
+    if (!/^91[6-9]\d{9}$/.test(digits)) return setError(gu ? "સાચો 10 અંકનો WhatsApp નંબર લખો" : "Enter a valid 10-digit WhatsApp number");
     if (!batchId) return setError(gu ? "બેચ પસંદ કરો" : "Pick a batch");
     const s = addStudent({
       token: newToken(),
@@ -115,7 +115,7 @@ export default function AddStudentForm() {
             <div className="flex flex-wrap gap-2">
               {db.programs.map((p) => <Chip key={p.id} on={programId === p.id} onClick={() => pickProgram(p.id)}>{tx(p.name)}</Chip>)}
             </div>
-            <p className="text-[13px] text-soft">{gu ? "બેચ" : "Batch"}</p>
+            <p className="text-[13px] text-soft">{gu ? "બેચ" : "Batch"} *</p>
             <div className="flex flex-wrap gap-2">
               {batchesFor(programId).map((b) => (
                 <Chip key={b.id} on={batchId === b.id} onClick={() => pickBatch(b.id)}>
