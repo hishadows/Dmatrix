@@ -21,10 +21,10 @@ export function H2({ children }: { children: ReactNode }) {
 }
 
 const btn = {
-  primary: "bg-gold text-ink font-extrabold hover:bg-gold-2",
-  secondary: "bg-panel text-white border border-line-2 font-bold hover:border-soft",
-  wa: "bg-wa text-ink font-bold rounded-full",
-  dark: "bg-ink text-white font-bold",
+  primary: "bg-gold text-on-gold font-extrabold hover:bg-gold-2",
+  secondary: "bg-panel text-fg border border-line-2 font-bold hover:border-soft",
+  wa: "bg-wa text-on-gold font-bold rounded-full",
+  dark: "bg-ink text-fg font-bold",
 };
 type BtnKind = keyof typeof btn;
 const btnBase = "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 text-[15px] transition-colors disabled:opacity-50";
@@ -45,7 +45,7 @@ export function WaButton({ href, label, compact }: { href: string; label?: strin
       target="_blank"
       rel="noopener noreferrer"
       aria-label={label ?? "WhatsApp"}
-      className={cx("inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-full bg-wa px-3 text-[13px] font-bold text-ink", compact && "px-2.5")}
+      className={cx("inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-full bg-wa px-3 text-[13px] font-bold text-on-gold", compact && "px-2.5")}
     >
       <Icon name="wa" size={15} strokeWidth={2.2} />
       {!compact && label && <span className="hidden sm:inline">{label}</span>}
@@ -60,7 +60,7 @@ export function Chip({ on, className, ...rest }: { on?: boolean } & ComponentPro
       aria-pressed={on}
       className={cx(
         "min-h-10 rounded-full border px-3.5 text-sm font-semibold",
-        on ? "border-gold bg-gold text-ink" : "border-line-2 bg-ink text-white hover:border-soft",
+        on ? "border-gold bg-gold text-on-gold" : "border-line-2 bg-ink text-fg hover:border-soft",
         className,
       )}
       {...rest}
@@ -69,11 +69,11 @@ export function Chip({ on, className, ...rest }: { on?: boolean } & ComponentPro
 }
 
 const badgeKinds = {
-  late: "bg-[#3a1520] text-[#ff8fa3]",
-  due: "bg-[#3b2a00] text-gold-2",
-  paid: "bg-[#0f2e22] text-[#6ee7b7]",
-  new: "bg-[#10253a] text-[#93c5fd]",
-  off: "bg-[#27272a] text-muted",
+  late: "bg-bad-bg text-bad",
+  due: "bg-warn-bg text-warn",
+  paid: "bg-good-bg text-good",
+  new: "bg-info-bg text-info",
+  off: "bg-off-bg text-muted",
 };
 export function Badge({ kind, children }: { kind: keyof typeof badgeKinds; children: ReactNode }) {
   return <span className={cx("whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-bold", badgeKinds[kind])}>{children}</span>;
@@ -102,7 +102,7 @@ export function Avatar({ name, size = 40, gold, photo }: { name: string; size?: 
   }
   return (
     <div
-      className={cx("flex shrink-0 items-center justify-center rounded-full font-bold", gold ? "bg-gold text-ink" : "bg-line text-white")}
+      className={cx("flex shrink-0 items-center justify-center rounded-full font-bold", gold ? "bg-gold text-on-gold" : "bg-line text-fg")}
       style={{ width: size, height: size, fontSize: Math.round(size * 0.36) }}
       aria-hidden="true"
     >
@@ -113,7 +113,7 @@ export function Avatar({ name, size = 40, gold, photo }: { name: string; size?: 
 
 export function Stat({ label, value, sub, highlight }: { label: string; value: string; sub: string; highlight?: boolean }) {
   return (
-    <div className={cx("flex min-w-0 flex-col gap-1 rounded-2xl border p-4", highlight ? "border-gold bg-gold text-ink" : "border-line bg-panel")}>
+    <div className={cx("flex min-w-0 flex-col gap-1 rounded-2xl border p-4", highlight ? "border-gold bg-gold text-on-gold" : "border-line bg-panel")}>
       <p className={cx("text-[13px]", highlight ? "font-semibold" : "text-muted")}>{label}</p>
       <p className="font-display text-2xl font-extrabold md:text-[28px]">{value}</p>
       <p className={cx("text-xs", highlight ? "font-semibold" : "text-muted")}>{sub}</p>
@@ -130,7 +130,7 @@ export function Field({ label, children, className }: { label: string; children:
   );
 }
 export const inputCls =
-  "w-full min-h-12 rounded-xl border border-line-2 bg-ink px-3 text-[15px] text-white placeholder:text-zinc-500 focus:border-gold focus:outline-none";
+  "w-full min-h-12 rounded-xl border border-line-2 bg-ink px-3 text-[15px] text-fg placeholder:text-muted/70 focus:border-gold focus:outline-none";
 
 export function LangToggle({ className }: { className?: string }) {
   const { lang, setLang } = useLang();
@@ -142,7 +142,7 @@ export function LangToggle({ className }: { className?: string }) {
           type="button"
           onClick={() => setLang(l)}
           aria-pressed={lang === l}
-          className={cx("min-h-9 rounded-full px-3 text-[13px] font-bold", lang === l ? "bg-gold text-ink" : "text-white")}
+          className={cx("min-h-9 rounded-full px-3 text-[13px] font-bold", lang === l ? "bg-gold text-on-gold" : "text-fg")}
         >
           {l === "en" ? "EN" : "ગુજ"}
         </button>
@@ -155,13 +155,13 @@ export function LangToggle({ className }: { className?: string }) {
 export function Logo({ size = 48, className }: { size?: number; className?: string }) {
   const width = Math.round((size * 757) / 271);
   // eslint-disable-next-line @next/next/no-img-element -- small static logo, no optimisation needed
-  return <img src="/logo-mark.png" alt="DMatrix Dance Academy" width={width} height={size} className={cx("shrink-0 object-contain", className)} style={{ width, height: size }} />;
+  return <img src="/logo-mark.png" alt="DMatrix Dance Academy" width={width} height={size} className={cx("logo-img shrink-0 object-contain", className)} style={{ width, height: size }} />;
 }
 
 export function Toast({ message }: { message: string | null }) {
   if (!message) return null;
   return (
-    <div role="status" className="fixed bottom-24 left-1/2 z-50 -translate-x-1/2 rounded-xl bg-white px-4 py-3 text-sm font-semibold text-ink shadow-lg md:bottom-8">
+    <div role="status" className="fixed bottom-24 left-1/2 z-50 -translate-x-1/2 rounded-xl bg-fg px-4 py-3 text-sm font-semibold text-ink shadow-lg md:bottom-8">
       {message}
     </div>
   );

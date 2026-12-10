@@ -5,9 +5,10 @@ import { useState } from "react";
 import { PageHeader } from "@/components/AdminShell";
 import { Icon } from "@/components/icons";
 import { TemplateEditor } from "@/components/TemplateEditor";
-import { Avatar, Badge, Button, Card, Field, H2, LangToggle, Toast, inputCls } from "@/components/ui";
+import { Avatar, Badge, Button, Card, Field, H2, LangToggle, Toast, cx, inputCls } from "@/components/ui";
 import { useLang } from "@/lib/i18n";
 import { useStore } from "@/lib/store";
+import { useTheme } from "@/lib/theme";
 import type { Settings } from "@/lib/types";
 import { normalizePhone, uid } from "@/lib/utils";
 
@@ -16,6 +17,7 @@ export default function MorePage() {
   const { t, lang } = useLang();
   const { db, saveSettings, logout } = useStore();
   const router = useRouter();
+  const theme = useTheme();
   const gu = lang === "gu";
   const [s, setS] = useState<Settings>(db.settings);
   const [newAdmin, setNewAdmin] = useState({ name: "", email: "" });
@@ -109,7 +111,28 @@ export default function MorePage() {
             <span>{gu ? "ભાષા" : "Language"}</span>
             <LangToggle />
           </div>
-          <button type="button" onClick={async () => { await logout(); router.push("/admin/login"); }} className="flex min-h-11 items-center gap-2.5 font-semibold text-[#ff8fa3]">
+          <div className="flex flex-col gap-2 border-b border-line py-3">
+            <span>{gu ? "દેખાવ" : "Appearance"}</span>
+            <div className="grid grid-cols-3 gap-1.5 rounded-2xl border border-line-2 bg-ink p-1" role="radiogroup" aria-label={gu ? "દેખાવ" : "Appearance"}>
+              {([
+                ["system", gu ? "ફોન મુજબ" : "Phone setting"],
+                ["light", gu ? "લાઇટ" : "Light"],
+                ["dark", gu ? "ડાર્ક" : "Dark"],
+              ] as const).map(([c, label]) => (
+                <button
+                  key={c}
+                  type="button"
+                  role="radio"
+                  aria-checked={theme.choice === c}
+                  onClick={() => theme.set(c)}
+                  className={cx("min-h-10 rounded-xl text-[13px] font-bold", theme.choice === c ? "bg-gold text-on-gold" : "text-soft")}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          </div>
+          <button type="button" onClick={async () => { await logout(); router.push("/admin/login"); }} className="flex min-h-11 items-center gap-2.5 font-semibold text-bad">
             <Icon name="out" size={18} />{t("logout")}
           </button>
         </Card>

@@ -76,7 +76,7 @@ export default function PublicHome() {
   ];
 
   return (
-    <div className="pb-24 md:pb-0">
+    <div className="force-dark min-h-screen pb-24 md:pb-0">
       <header className={cx("flex items-center justify-between gap-3 py-3.5", wrap)}>
         <Link href="/" className="flex items-center gap-2.5">
           <Logo size={52} className="md:hidden" />
@@ -87,8 +87,8 @@ export default function PublicHome() {
         </nav>
         <div className="flex items-center gap-2">
           <LangToggle />
-          <a href={hello} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-wa px-3.5 font-extrabold text-ink"><Icon name="wa" size={18} strokeWidth={2.2} />{gu ? "સંપર્ક" : "Contact"}</a>
-          <a href="#join" className="hidden min-h-11 items-center rounded-xl bg-gold px-4 font-extrabold text-ink md:inline-flex">{gu ? "પરિવારમાં જોડાઓ" : "Join the family"}</a>
+          <a href={hello} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-wa px-3.5 font-extrabold text-on-gold"><Icon name="wa" size={18} strokeWidth={2.2} />{gu ? "સંપર્ક" : "Contact"}</a>
+          <a href="#join" className="hidden min-h-11 items-center rounded-xl bg-gold px-4 font-extrabold text-on-gold md:inline-flex">{gu ? "પરિવારમાં જોડાઓ" : "Join the family"}</a>
         </div>
       </header>
 
@@ -104,8 +104,8 @@ export default function PublicHome() {
             {gu ? "ડાન્સ, ફિટનેસ, તહેવારો અને પ્રવાસ જે લોકોને જોડે છે. બાળકો, પરિવારો અને શાળાઓ માટે." : "Dance, fitness, festivals and trips that bring people together, for kids, families and schools."}
           </p>
           <div className="flex flex-wrap gap-2.5">
-            <a href="#join" className="inline-flex min-h-13 items-center rounded-xl bg-gold px-6 font-extrabold text-ink">{gu ? "ફ્રી ટ્રાયલ બુક કરો" : "Book a free trial"}</a>
-            <a href={hello} target="_blank" rel="noopener noreferrer" className="hidden min-h-13 md:inline-flex items-center gap-2 rounded-xl bg-wa px-5 font-extrabold text-ink"><Icon name="wa" size={18} strokeWidth={2.2} />{gu ? "DMatrix નો સંપર્ક કરો" : "Contact DMatrix"}</a>
+            <a href="#join" className="inline-flex min-h-13 items-center rounded-xl bg-gold px-6 font-extrabold text-on-gold">{gu ? "ફ્રી ટ્રાયલ બુક કરો" : "Book a free trial"}</a>
+            <a href={hello} target="_blank" rel="noopener noreferrer" className="hidden min-h-13 md:inline-flex items-center gap-2 rounded-xl bg-wa px-5 font-extrabold text-on-gold"><Icon name="wa" size={18} strokeWidth={2.2} />{gu ? "DMatrix નો સંપર્ક કરો" : "Contact DMatrix"}</a>
             <a href="#moments" className="inline-flex min-h-13 items-center rounded-xl border border-line-2 bg-ink/60 px-5 font-bold">{gu ? "અમારી યાદો જુઓ" : "Watch our moments"}</a>
           </div>
         </div>
@@ -134,7 +134,7 @@ export default function PublicHome() {
       <section id="classes" className={cx("flex flex-col gap-5 py-10", wrap)}>
         <h2 className="font-display text-3xl font-extrabold lg:text-[42px]">{gu ? "ક્લાસ" : "Classes"}</h2>
         {bestPlan && (
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-2xl bg-gold px-5 py-4 text-ink">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-2xl bg-gold px-5 py-4 text-on-gold">
             <span className="rounded-full bg-ink px-3 py-1 text-sm font-black text-gold">{gu ? `${bestPlan.pct}% બચત` : `SAVE ${bestPlan.pct}%`}</span>
             <p className="text-[17px] font-extrabold">
               {gu ? "3 મહિના માટે જોડાઓ: " : "Join for 3 months: "}
@@ -169,7 +169,7 @@ export default function PublicHome() {
                       <p className="text-[13px] font-semibold text-soft">{gu ? "3 મહિના" : "3 months"}</p>
                       <p className="text-lg font-black text-gold">{inr(planBatch.fee3)} <span className="text-[13px] font-semibold text-muted line-through">{inr(plan.full)}</span></p>
                     </div>
-                    <span className="rounded-full bg-gold px-2.5 py-1 text-xs font-black text-ink">{gu ? `${plan.pct}% બચત` : `Save ${plan.pct}%`}</span>
+                    <span className="rounded-full bg-gold px-2.5 py-1 text-xs font-black text-on-gold">{gu ? `${plan.pct}% બચત` : `Save ${plan.pct}%`}</span>
                   </div>
                 )}
                 <div className={cx("flex items-center justify-between gap-2 pt-1", !plan && "mt-auto")}>
@@ -185,7 +185,7 @@ export default function PublicHome() {
       </section>
 
       {/* Trips and events */}
-      <section id="events" className="mx-4 my-6 flex flex-col gap-6 rounded-[28px] bg-gold p-5 text-ink sm:mx-8 sm:p-10 lg:mx-14 lg:p-12">
+      <section id="events" className="mx-4 my-6 flex flex-col gap-6 rounded-[28px] bg-gold p-5 text-on-gold sm:mx-8 sm:p-10 lg:mx-14 lg:p-12">
         <div className="flex max-w-[760px] flex-col gap-2.5">
           <p className="text-xs font-bold uppercase tracking-[2px]">{gu ? "પ્રવાસ અને પ્રસંગ" : "Trips and events"}</p>
           <h2 className="font-display text-3xl font-black leading-tight lg:text-[44px]">{gu ? "એવા દિવસો જેની વાતો વર્ષો સુધી થાય." : "We plan the days people talk about for years."}</h2>
@@ -193,7 +193,7 @@ export default function PublicHome() {
         </div>
         <div className="grid gap-4 md:grid-cols-3">
           {EVENTS.map((ev) => (
-            <article key={ev.title.en} className="flex flex-col overflow-hidden rounded-[18px] bg-ink text-white">
+            <article key={ev.title.en} className="flex flex-col overflow-hidden rounded-[18px] bg-ink text-fg">
               <div className="aspect-[16/10]"><MediaTile media={ev.media} label={tx(ev.title)} /></div>
               <div className="flex flex-col gap-1.5 p-4">
                 <h3 className="text-lg font-bold">{tx(ev.title)}</h3>
@@ -203,9 +203,9 @@ export default function PublicHome() {
           ))}
         </div>
         <form onSubmit={submitEvent} className="grid gap-2.5 md:grid-cols-[1fr_1fr_1.4fr_auto]">
-          <input aria-label={gu ? "તમારું નામ" : "Your name"} required placeholder={(gu ? "તમારું નામ" : "Your name") + " *"} value={event.name} onChange={(e) => setEvent({ ...event, name: e.target.value })} className={cx(inputCls, "border-white bg-white text-ink placeholder:text-zinc-500")} />
-          <input aria-label="WhatsApp" required placeholder={(gu ? "WhatsApp નંબર" : "WhatsApp number") + " *"} inputMode="tel" value={event.phone} onChange={(e) => setEvent({ ...event, phone: e.target.value })} className={cx(inputCls, "border-white bg-white text-ink placeholder:text-zinc-500")} />
-          <input aria-label={gu ? "વિગત" : "Details"} placeholder={gu ? "શું, ક્યારે, ક્યાં?" : "What, when and where?"} value={event.details} onChange={(e) => setEvent({ ...event, details: e.target.value })} className={cx(inputCls, "border-white bg-white text-ink placeholder:text-zinc-500")} />
+          <input aria-label={gu ? "તમારું નામ" : "Your name"} required placeholder={(gu ? "તમારું નામ" : "Your name") + " *"} value={event.name} onChange={(e) => setEvent({ ...event, name: e.target.value })} className={cx(inputCls, "border-white bg-white text-on-gold placeholder:text-zinc-500")} />
+          <input aria-label="WhatsApp" required placeholder={(gu ? "WhatsApp નંબર" : "WhatsApp number") + " *"} inputMode="tel" value={event.phone} onChange={(e) => setEvent({ ...event, phone: e.target.value })} className={cx(inputCls, "border-white bg-white text-on-gold placeholder:text-zinc-500")} />
+          <input aria-label={gu ? "વિગત" : "Details"} placeholder={gu ? "શું, ક્યારે, ક્યાં?" : "What, when and where?"} value={event.details} onChange={(e) => setEvent({ ...event, details: e.target.value })} className={cx(inputCls, "border-white bg-white text-on-gold placeholder:text-zinc-500")} />
           <Button kind="dark" type="submit" className="min-h-12"><Icon name="wa" size={16} strokeWidth={2.2} />{gu ? "DMatrix ને મોકલો" : "Send to DMatrix"}</Button>
           {err === "event" && <p role="alert" className="text-sm font-semibold md:col-span-4">{gu ? "નામ અને 10 અંકનો નંબર લખો." : "Please add your name and a 10-digit number."}</p>}
           {sent === "event" && <p role="status" className="text-sm font-semibold md:col-span-4">{gu ? "WhatsApp ખુલ્યું? ત્યાં મોકલો દબાવો." : "WhatsApp opened? Press send there and we'll reply soon."}</p>}
@@ -228,9 +228,9 @@ export default function PublicHome() {
             </select>
           </Field>
           <Field label={gu ? "મેસેજ (વૈકલ્પિક)" : "Message (optional)"}><textarea className={cx(inputCls, "min-h-20 py-2.5")} value={join.msg} onChange={(e) => setJoin({ ...join, msg: e.target.value })} placeholder={gu ? "ઉંમર, સમય, પ્રશ્ન..." : "Age, preferred time, any question..."} /></Field>
-          <button type="submit" className="inline-flex min-h-13 items-center justify-center gap-2 rounded-xl bg-wa px-5 text-[17px] font-extrabold text-ink"><Icon name="wa" size={20} strokeWidth={2.2} />{gu ? "DMatrix ને મોકલો" : "Send to DMatrix"}</button>
-          {err === "join" && <p role="alert" className="text-sm font-semibold text-[#ff8fa3]">{gu ? "નામ અને 10 અંકનો નંબર લખો." : "Please add your name and a 10-digit number."}</p>}
-          {sent === "join" && <p role="status" className="text-sm font-semibold text-[#6ee7b7]">{gu ? "WhatsApp ખુલ્યું? ત્યાં મોકલો દબાવો." : "WhatsApp opened? Press send there and we'll reply soon."}</p>}
+          <button type="submit" className="inline-flex min-h-13 items-center justify-center gap-2 rounded-xl bg-wa px-5 text-[17px] font-extrabold text-on-gold"><Icon name="wa" size={20} strokeWidth={2.2} />{gu ? "DMatrix ને મોકલો" : "Send to DMatrix"}</button>
+          {err === "join" && <p role="alert" className="text-sm font-semibold text-bad">{gu ? "નામ અને 10 અંકનો નંબર લખો." : "Please add your name and a 10-digit number."}</p>}
+          {sent === "join" && <p role="status" className="text-sm font-semibold text-good">{gu ? "WhatsApp ખુલ્યું? ત્યાં મોકલો દબાવો." : "WhatsApp opened? Press send there and we'll reply soon."}</p>}
         </form>
         <div id="visit" className="flex flex-col gap-3.5 rounded-2xl border border-line bg-panel p-5">
           <h2 className="font-display text-[28px] font-extrabold">{gu ? "મુલાકાત લો" : "Visit us"}</h2>
@@ -259,7 +259,7 @@ export default function PublicHome() {
         <ExtLink kind="wa" href={hello} className="min-h-12 flex-[2] rounded-xl text-[16px]"><Icon name="wa" size={18} strokeWidth={2.2} />{gu ? "DMatrix નો સંપર્ક કરો" : "Contact DMatrix"}</ExtLink>
         <a href={telLink(st.studioPhone)} aria-label={gu ? "કૉલ" : "Call"} className="inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-xl border border-line-2 bg-panel font-bold"><Icon name="phone" size={16} />{gu ? "કૉલ" : "Call"}</a>
       </nav>
-      <a href={hello} target="_blank" rel="noopener noreferrer" aria-label={gu ? "DMatrix નો સંપર્ક કરો" : "Contact DMatrix"} className="fixed bottom-6 right-6 z-40 hidden items-center gap-2 rounded-full bg-wa px-5 py-3.5 font-extrabold text-ink shadow-lg shadow-black/40 md:inline-flex"><Icon name="wa" size={20} strokeWidth={2.2} />{gu ? "DMatrix નો સંપર્ક કરો" : "Contact DMatrix"}</a>
+      <a href={hello} target="_blank" rel="noopener noreferrer" aria-label={gu ? "DMatrix નો સંપર્ક કરો" : "Contact DMatrix"} className="fixed bottom-6 right-6 z-40 hidden items-center gap-2 rounded-full bg-wa px-5 py-3.5 font-extrabold text-on-gold shadow-lg shadow-black/40 md:inline-flex"><Icon name="wa" size={20} strokeWidth={2.2} />{gu ? "DMatrix નો સંપર્ક કરો" : "Contact DMatrix"}</a>
     </div>
   );
 }

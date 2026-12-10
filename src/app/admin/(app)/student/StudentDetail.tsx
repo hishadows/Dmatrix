@@ -140,7 +140,7 @@ export default function StudentDetail() {
               <Field label="WhatsApp *"><input required className={inputCls} value={draft.phone} inputMode="tel" onChange={(e) => setDraft({ ...draft, phone: e.target.value })} /></Field>
               <Field label={`${t("monthlyFee")} *`}><input required className={inputCls} value={draft.fee} inputMode="numeric" onChange={(e) => setDraft({ ...draft, fee: e.target.value })} /></Field>
               <Field label={gu ? "નોંધ" : "Notes"}><textarea rows={3} className={`${inputCls} py-3`} value={draft.notes} onChange={(e) => setDraft({ ...draft, notes: e.target.value })} /></Field>
-              {editError && <p role="alert" className="rounded-xl bg-[#3a1520] p-3 text-sm font-semibold text-[#ff8fa3]">{editError}</p>}
+              {editError && <p role="alert" className="rounded-xl bg-bad-bg p-3 text-sm font-semibold text-bad">{editError}</p>}
               <div className="flex flex-wrap gap-2.5">
                 <Button kind="primary" onClick={saveEdit} className="flex-1">{t("save")}</Button>
                 <Button onClick={() => setEditing(false)}>{t("cancel")}</Button>

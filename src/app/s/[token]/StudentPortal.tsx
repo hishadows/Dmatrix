@@ -92,7 +92,7 @@ export default function StudentPortal({ token }: { token: string }) {
                       <span className="text-lg font-black">{inr(s.monthlyFee)}</span>
                     </button>
                     <button type="button" role="radio" aria-checked={use3} onClick={() => setMonths(3)} className={`relative rounded-xl border p-3 text-left ${use3 ? "border-gold bg-gold/15" : "border-line-2"}`}>
-                      <span className="absolute -top-2.5 right-2 rounded-full bg-gold px-2 py-0.5 text-[11px] font-black text-ink">{gu ? `${saving.pct}% બચત` : `SAVE ${saving.pct}%`}</span>
+                      <span className="absolute -top-2.5 right-2 rounded-full bg-gold px-2 py-0.5 text-[11px] font-black text-on-gold">{gu ? `${saving.pct}% બચત` : `SAVE ${saving.pct}%`}</span>
                       <span className="block text-[13px] text-muted">{gu ? "3 મહિના" : "3 months"}</span>
                       <span className="text-lg font-black text-gold">{inr(fee3)}</span> <span className="text-xs text-muted line-through">{inr(saving.full)}</span>
                     </button>
@@ -100,14 +100,14 @@ export default function StudentPortal({ token }: { token: string }) {
                 )}
                 <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label={gu ? "કેવી રીતે ચૂકવશો?" : "How will you pay?"}>
                   {(["phonepe", "cash"] as const).map((m) => (
-                    <button key={m} type="button" role="radio" aria-checked={payBy === m} onClick={() => setPayBy(m)} className={`min-h-12 rounded-xl border text-[15px] font-bold ${payBy === m ? "border-gold bg-gold text-ink" : "border-line-2"}`}>
+                    <button key={m} type="button" role="radio" aria-checked={payBy === m} onClick={() => setPayBy(m)} className={`min-h-12 rounded-xl border text-[15px] font-bold ${payBy === m ? "border-gold bg-gold text-on-gold" : "border-line-2"}`}>
                       {m === "phonepe" ? "PhonePe" : gu ? "રોકડ" : "Cash"}
                     </button>
                   ))}
                 </div>
                 {payBy === "phonepe" ? (
                   <>
-                    <div className="flex flex-col items-center gap-2 rounded-xl bg-white p-4 text-ink">
+                    <div className="flex flex-col items-center gap-2 rounded-xl bg-white p-4 text-on-gold">
                       {qr ? (
                         // eslint-disable-next-line @next/next/no-img-element -- generated data URL
                         <img src={qr} alt={gu ? "PhonePe / UPI QR કોડ" : "PhonePe / UPI QR code"} width={220} height={220} className="size-[220px]" />

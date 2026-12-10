@@ -162,7 +162,7 @@ export default function AddStudentForm() {
             </label>
             {sendWelcome && <div className="rounded-xl border border-line bg-ink p-3.5 text-[13px] leading-relaxed text-soft">{welcomeText(db, previewStudent, lang)}</div>}
           </Card>
-          {error && <p role="alert" className="rounded-xl bg-[#3a1520] p-3 text-sm font-semibold text-[#ff8fa3]">{error}</p>}
+          {error && <p role="alert" className="rounded-xl bg-bad-bg p-3 text-sm font-semibold text-bad">{error}</p>}
           <div className="flex gap-2.5">
             <Button kind="primary" type="submit" className="flex-1">{gu ? "વિદ્યાર્થી સાચવો" : "Save student"}</Button>
             <Button onClick={() => router.push("/admin/students")}>{t("cancel")}</Button>

@@ -116,7 +116,7 @@ export default function JoinForm() {
             : gu ? "આ નામ અને નંબર સાથે પ્રોફાઇલ પહેલેથી છે. કંઈ બદલવું હોય તો સ્ટુડિયોને કહો." : "A profile with this name and number already exists. Ask the studio if anything needs changing."}
         </p>
         {result.kind === "ok" && (
-          <Link href={`/s/${result.token}`} className="inline-flex min-h-13 w-full items-center justify-center rounded-xl bg-gold text-base font-extrabold text-ink">
+          <Link href={`/s/${result.token}`} className="inline-flex min-h-13 w-full items-center justify-center rounded-xl bg-gold text-base font-extrabold text-on-gold">
             {gu ? "મારું પેજ ખોલો" : "Open my page"}
           </Link>
         )}
@@ -207,9 +207,9 @@ export default function JoinForm() {
         </Field>
         <input type="text" tabIndex={-1} autoComplete="off" aria-hidden="true" value={trap} onChange={(e) => setTrap(e.target.value)} className="absolute -left-[9999px] h-0 w-0 opacity-0" name="website" />
 
-        {error && <p role="alert" className="text-sm font-semibold text-[#ff8fa3]">{error}</p>}
-        <button type="submit" disabled={busy} className="inline-flex min-h-13 items-center justify-center rounded-xl bg-gold text-[17px] font-extrabold text-ink disabled:opacity-60">
-          {busy ? <><MiniDancer className="mr-2 text-ink" />{gu ? "સાચવી રહ્યા છીએ…" : "Saving…"}</> : gu ? "પ્રોફાઇલ સાચવો" : "Save my profile"}
+        {error && <p role="alert" className="text-sm font-semibold text-bad">{error}</p>}
+        <button type="submit" disabled={busy} className="inline-flex min-h-13 items-center justify-center rounded-xl bg-gold text-[17px] font-extrabold text-on-gold disabled:opacity-60">
+          {busy ? <><MiniDancer className="mr-2 text-on-gold" />{gu ? "સાચવી રહ્યા છીએ…" : "Saving…"}</> : gu ? "પ્રોફાઇલ સાચવો" : "Save my profile"}
         </button>
         <p className="text-center text-xs text-muted">{gu ? "તમારો ફોટો અને નંબર ફક્ત સ્ટુડિયો જોઈ શકે છે." : "Only the studio can see your photo and number."}</p>
       </form>

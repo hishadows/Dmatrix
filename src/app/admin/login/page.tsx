@@ -43,9 +43,9 @@ export default function LoginPage() {
           <input className={inputCls} type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete={mode === "login" ? "current-password" : "new-password"} placeholder="••••••••" />
         </Field>
         <Button kind="primary" type="submit" className="w-full" disabled={busy}>
-          {busy ? <MiniDancer className="text-ink" /> : mode === "login" ? (gu ? "લૉગ ઇન" : "Log in") : gu ? "એકાઉન્ટ બનાવો" : "Create account"}
+          {busy ? <MiniDancer className="text-on-gold" /> : mode === "login" ? (gu ? "લૉગ ઇન" : "Log in") : gu ? "એકાઉન્ટ બનાવો" : "Create account"}
         </Button>
-        {msg && <p role="alert" className="text-center text-sm font-semibold text-[#ff8fa3]">{msg}</p>}
+        {msg && <p role="alert" className="text-center text-sm font-semibold text-bad">{msg}</p>}
         <button type="button" onClick={() => { setMode(mode === "login" ? "signup" : "login"); setMsg(null); }} className="text-center text-sm font-bold text-gold">
           {mode === "login" ? (gu ? "પહેલી વાર? પાસવર્ડ બનાવો" : "First time? Create your password") : gu ? "પહેલેથી એકાઉન્ટ છે? લૉગ ઇન કરો" : "Already have an account? Log in"}
         </button>

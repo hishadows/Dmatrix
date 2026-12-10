@@ -58,7 +58,7 @@ export function SignupQRButton({ className }: { className?: string }) {
         {gu ? "જોડાવા QR" : "Sign-up QR"}
       </Button>
       {open && (
-        <div role="dialog" aria-modal="true" aria-label={gu ? "જોડાવા માટે QR" : "Sign-up QR"} className="fixed inset-0 z-[60] flex flex-col items-center justify-center gap-4 overflow-y-auto bg-white p-5 text-ink">
+        <div role="dialog" aria-modal="true" aria-label={gu ? "જોડાવા માટે QR" : "Sign-up QR"} className="fixed inset-0 z-[60] flex flex-col items-center justify-center gap-4 overflow-y-auto bg-white p-5 text-on-gold">
           <button type="button" onClick={() => setOpen(false)} aria-label={gu ? "બંધ કરો" : "Close"} className="absolute right-4 top-4 flex size-12 items-center justify-center rounded-full bg-zinc-100">
             <Icon name="x" size={22} />
           </button>
@@ -74,7 +74,7 @@ export function SignupQRButton({ className }: { className?: string }) {
           )}
           <p className="break-all text-center text-sm font-semibold text-zinc-600">{url.replace(/^https?:\/\//, "")}</p>
           <div className="flex flex-wrap justify-center gap-2">
-            <button type="button" onClick={share} className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-wa px-5 font-extrabold text-ink"><Icon name="wa" size={18} strokeWidth={2.2} />{gu ? "શેર કરો" : "Share"}</button>
+            <button type="button" onClick={share} className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-wa px-5 font-extrabold text-on-gold"><Icon name="wa" size={18} strokeWidth={2.2} />{gu ? "શેર કરો" : "Share"}</button>
             <a href={qr} download="dmatrix-join-qr.png" className={cx("inline-flex min-h-12 items-center rounded-xl bg-zinc-100 px-5 font-bold", !qr && "pointer-events-none opacity-50")}>{gu ? "QR ડાઉનલોડ" : "Download QR"}</a>
             <button type="button" onClick={copy} className="inline-flex min-h-12 items-center rounded-xl bg-zinc-100 px-5 font-bold">{note ?? (gu ? "લિંક કૉપી" : "Copy link")}</button>
           </div>

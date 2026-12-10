@@ -11,18 +11,107 @@
   --color-muted: #a1a1aa;
   --color-soft: #d4d4d8;
   --color-wa: #25d366;
+  --color-fg: #ffffff;
+  --color-on-gold: #0e0e10;
+  --color-bad: #ff8fa3;
+  --color-bad-bg: #3a1520;
+  --color-good: #6ee7b7;
+  --color-good-bg: #0f2e22;
+  --color-info: #93c5fd;
+  --color-info-bg: #10253a;
+  --color-warn: #ffd24d;
+  --color-warn-bg: #3b2a00;
+  --color-off-bg: #27272a;
   --font-sans: var(--font-inter), var(--font-gujarati), system-ui, sans-serif;
   --font-display: var(--font-archivo), var(--font-gujarati), system-ui, sans-serif;
   --font-gu: var(--font-gujarati), var(--font-inter), sans-serif;
 }
 
+/* Light theme: on when chosen in More, or when "System" and the phone is in light mode. */
+html[data-theme="light"] {
+  --color-ink: #f5f4f0;
+  --color-panel: #ffffff;
+  --color-panel-2: #faf9f6;
+  --color-line: #e7e5df;
+  --color-line-2: #d6d3cb;
+  --color-gold: #e0a800;
+  --color-gold-2: #f5b800;
+  --color-muted: #6b6b74;
+  --color-soft: #3f3f46;
+  --color-fg: #141416;
+  --color-bad: #b4233f;
+  --color-bad-bg: #fde4ea;
+  --color-good: #0f7a4f;
+  --color-good-bg: #dcf5e9;
+  --color-info: #1d5fa8;
+  --color-info-bg: #e0edfb;
+  --color-warn: #8a6100;
+  --color-warn-bg: #fff1c2;
+  --color-off-bg: #eeede9;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: light) {
+  html:not([data-theme="dark"]) {
+  --color-ink: #f5f4f0;
+  --color-panel: #ffffff;
+  --color-panel-2: #faf9f6;
+  --color-line: #e7e5df;
+  --color-line-2: #d6d3cb;
+  --color-gold: #e0a800;
+  --color-gold-2: #f5b800;
+  --color-muted: #6b6b74;
+  --color-soft: #3f3f46;
+  --color-fg: #141416;
+  --color-bad: #b4233f;
+  --color-bad-bg: #fde4ea;
+  --color-good: #0f7a4f;
+  --color-good-bg: #dcf5e9;
+  --color-info: #1d5fa8;
+  --color-info-bg: #e0edfb;
+  --color-warn: #8a6100;
+  --color-warn-bg: #fff1c2;
+  --color-off-bg: #eeede9;
+  color-scheme: light;
+  }
+}
+/* Pages that always stay dark (the video-led public site). */
+.force-dark {
+  --color-ink: #0e0e10;
+  --color-panel: #1a1a1d;
+  --color-panel-2: #141416;
+  --color-line: #2a2a2e;
+  --color-line-2: #3f3f46;
+  --color-gold: #f5b800;
+  --color-gold-2: #ffd24d;
+  --color-muted: #a1a1aa;
+  --color-soft: #d4d4d8;
+  --color-fg: #ffffff;
+  --color-bad: #ff8fa3;
+  --color-bad-bg: #3a1520;
+  --color-good: #6ee7b7;
+  --color-good-bg: #0f2e22;
+  --color-info: #93c5fd;
+  --color-info-bg: #10253a;
+  --color-warn: #ffd24d;
+  --color-warn-bg: #3b2a00;
+  --color-off-bg: #27272a;
+  color-scheme: dark;
+  background: var(--color-ink);
+  color: var(--color-fg);
+}
+/* Light mode: the logo has white parts, so give it a soft dark edge. */
+html[data-theme="light"] .logo-img { filter: drop-shadow(0 0 1px rgb(0 0 0 / 0.7)) drop-shadow(0 1px 2px rgb(0 0 0 / 0.25)); }
+@media (prefers-color-scheme: light) {
+  html:not([data-theme="dark"]) .logo-img { filter: drop-shadow(0 0 1px rgb(0 0 0 / 0.7)) drop-shadow(0 1px 2px rgb(0 0 0 / 0.25)); }
+}
+.force-dark .logo-img { filter: none !important; }
 html {
   background: var(--color-ink);
   color-scheme: dark;
 }
 body {
   background: var(--color-ink);
-  color: #fff;
+  color: var(--color-fg);
   font-family: var(--font-sans);
 }
 :focus-visible {

@@ -4,6 +4,7 @@ import { LangProvider } from "@/lib/i18n";
 import { StoreProvider } from "@/lib/store";
 import { SITE_URL } from "@/lib/site";
 import "./globals.css";
+import { themeBootScript } from "@/lib/theme";
 
 const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
 const archivo = Archivo({ variable: "--font-archivo", subsets: ["latin"], weight: ["700", "800", "900"] });
@@ -27,11 +28,19 @@ export const metadata: Metadata = {
   appleWebApp: { capable: true, title: "DMatrix", statusBarStyle: "black" },
 };
 
-export const viewport: Viewport = { themeColor: "#0e0e10" };
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f5f4f0" },
+    { media: "(prefers-color-scheme: dark)", color: "#0e0e10" },
+  ],
+};
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${inter.variable} ${archivo.variable} ${gujarati.variable} h-full antialiased`}>
+    <html lang="en" className={`${inter.variable} ${archivo.variable} ${gujarati.variable} h-full antialiased`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeBootScript }} />
+      </head>
       <body className="min-h-full">
         <LangProvider>
           <StoreProvider>{children}</StoreProvider>

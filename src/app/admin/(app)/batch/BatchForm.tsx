@@ -111,8 +111,8 @@ function Form({ batch }: { batch?: Batch }) {
     router.push("/admin/batches");
   }
 
-  const err = (k: keyof Draft) => errors[k] && <span className="text-xs font-semibold text-[#ff8fa3]">{errors[k]}</span>;
-  const bad = (k: keyof Draft) => errors[k] && "border-[#ff8fa3]";
+  const err = (k: keyof Draft) => errors[k] && <span className="text-xs font-semibold text-bad">{errors[k]}</span>;
+  const bad = (k: keyof Draft) => errors[k] && "border-bad";
   const req = <span className="text-gold"> *</span>;
 
   return (
@@ -183,7 +183,7 @@ function Form({ batch }: { batch?: Batch }) {
             <input type="checkbox" checked={d.visible} onChange={(e) => set({ visible: e.target.checked })} className="size-[22px] accent-gold" />
             {gu ? "આ બેચ વેબસાઇટ પર બતાવો" : "Show this batch on the public website"}
           </label>
-          {Object.keys(errors).length > 0 && <p className="text-sm font-semibold text-[#ff8fa3]">{gu ? "લાલ નિશાનવાળી વિગતો સુધારો." : "Please fix the fields marked in red."}</p>}
+          {Object.keys(errors).length > 0 && <p className="text-sm font-semibold text-bad">{gu ? "લાલ નિશાનવાળી વિગતો સુધારો." : "Please fix the fields marked in red."}</p>}
           <div className="flex flex-wrap gap-2.5">
             <Button kind="primary" type="submit" className="flex-1">{batch ? (gu ? "સાચવો" : "Save changes") : (gu ? "બેચ ઉમેરો" : "Add batch")}</Button>
             <Button type="button" onClick={() => router.push("/admin/batches")}>{gu ? "રદ કરો" : "Cancel"}</Button>
