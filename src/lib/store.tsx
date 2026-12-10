@@ -76,9 +76,18 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       supabase.from("leads").select("*").order("created_at", { ascending: false }),
     ]);
     if (st.error || pay.error || ld.error) setProblem("Could not load students. Refresh to try again.");
+    const students = (st.data ?? []).map(toStudent);
+    const paths = students.map((s) => s.photoPath).filter((p): p is string => !!p);
+    if (paths.length) {
+      const signed = await supabase.storage.from("student-photos").createSignedUrls(paths, 60 * 60 * 12);
+      const url = new Map((signed.data ?? []).map((x) => [x.path, x.signedUrl]));
+      students.forEach((s) => {
+        if (s.photoPath) s.photoUrl = url.get(s.photoPath) ?? undefined;
+      });
+    }
     setDb((d) => ({
       ...d,
-      students: (st.data ?? []).map(toStudent),
+      students,
       payments: (pay.data ?? []).map(toPayment),
       leads: (ld.data ?? []).map(toLead),
       settings: { ...d.settings, admins },

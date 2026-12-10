@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { PageHeader } from "@/components/AdminShell";
+import { SignupQRButton } from "@/components/SignupQR";
 import { Icon } from "@/components/icons";
 import { Avatar, ButtonLink, Chip, FeeBadge, WaButton, cx, inputCls } from "@/components/ui";
 import { useLang } from "@/lib/i18n";
@@ -45,12 +46,16 @@ export default function StudentsPage() {
         title={t("students")}
         sub={gu ? `${counts.all} સક્રિય · ${counts.inactive} નિષ્ક્રિય` : `${counts.all} active · ${counts.inactive} inactive`}
         actions={
-          <ButtonLink href="/admin/students/new" kind="primary">
-            <Icon name="plus" size={18} strokeWidth={2.4} />
-            {t("addStudent")}
-          </ButtonLink>
+          <>
+            <SignupQRButton />
+            <ButtonLink href="/admin/students/new" kind="primary">
+              <Icon name="plus" size={18} strokeWidth={2.4} />
+              {t("addStudent")}
+            </ButtonLink>
+          </>
         }
       />
+      <SignupQRButton className="w-full md:hidden" />
       <div className="flex flex-wrap items-center gap-2.5">
         <label className="relative flex min-w-[240px] flex-1 items-center">
           <span className="absolute left-3.5 text-muted"><Icon name="search" size={18} /></span>
@@ -76,10 +81,10 @@ export default function StudentsPage() {
           {shown.map(({ s, st, last }) => (
             <li key={s.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 border-b border-line py-3 last:border-0 md:grid-cols-[2fr_1.4fr_1.1fr_1fr_auto]">
               <Link href={`/admin/student?id=${s.id}`} className="flex min-w-0 items-center gap-3">
-                <Avatar name={s.name} />
+                <Avatar name={s.name} photo={s.photoUrl} />
                 <div className="min-w-0">
                   <p className="truncate text-[15px] font-semibold">{s.name}</p>
-                  <p className="truncate text-xs text-muted">{batchLabel(db, s, lang)}</p>
+                  <p className="truncate text-xs text-muted">{s.source === "qr" && <span className="mr-1.5 rounded bg-gold/20 px-1.5 py-px font-bold text-gold">QR</span>}{batchLabel(db, s, lang)}</p>
                 </div>
               </Link>
               <span className="hidden text-sm text-soft md:block">{prettyPhone(s.phone)}</span>

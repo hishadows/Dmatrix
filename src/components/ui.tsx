@@ -95,7 +95,11 @@ export function FeeBadge({ state }: { state: FeeState }) {
   }
 }
 
-export function Avatar({ name, size = 40, gold }: { name: string; size?: number; gold?: boolean }) {
+export function Avatar({ name, size = 40, gold, photo }: { name: string; size?: number; gold?: boolean; photo?: string }) {
+  if (photo) {
+    // eslint-disable-next-line @next/next/no-img-element -- signed URL from private storage
+    return <img src={photo} alt="" width={size} height={size} className="shrink-0 rounded-full object-cover" style={{ width: size, height: size }} />;
+  }
   return (
     <div
       className={cx("flex shrink-0 items-center justify-center rounded-full font-bold", gold ? "bg-gold text-ink" : "bg-line text-white")}

@@ -46,6 +46,8 @@ export const toStudent = (r: Row): Student => ({
   dueDay: Number(r.due_day ?? 5),
   active: Boolean(r.active),
   notes: opt(r.notes),
+  photoPath: opt(r.photo_path),
+  source: r.source === "qr" ? "qr" : "admin",
 });
 export const fromStudent = (s: Partial<Student>) => {
   const m: Row = {};
@@ -61,6 +63,7 @@ export const fromStudent = (s: Partial<Student>) => {
   if (s.dueDay !== undefined) m.due_day = s.dueDay;
   if (s.active !== undefined) m.active = s.active;
   if ("notes" in s) m.notes = s.notes || null;
+  if ("photoPath" in s) m.photo_path = s.photoPath || null;
   return m;
 };
 

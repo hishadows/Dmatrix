@@ -35,6 +35,9 @@ export interface Student {
   dueDay: number; // 1-28
   active: boolean;
   notes?: string;
+  photoPath?: string; // in the private student-photos bucket
+  photoUrl?: string; // short-lived signed URL, loaded for admins
+  source?: "admin" | "qr";
 }
 
 export interface Payment {

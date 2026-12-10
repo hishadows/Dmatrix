@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { PageHeader } from "@/components/AdminShell";
+import { SignupQRButton } from "@/components/SignupQR";
 import { Icon } from "@/components/icons";
 import { Avatar, ButtonLink, Card, FeeBadge, H2, Stat, WaButton } from "@/components/ui";
 import { useLang } from "@/lib/i18n";
@@ -31,6 +32,7 @@ export default function AdminHome() {
         sub={dateLabel}
         actions={
           <>
+            <SignupQRButton />
             <ButtonLink href="/admin/students/new" kind="primary">
               <Icon name="plus" size={18} strokeWidth={2.4} />
               {t("addStudent")}
@@ -42,6 +44,7 @@ export default function AdminHome() {
           </>
         }
       />
+      <SignupQRButton className="w-full md:hidden" />
       <div className="flex gap-2.5 md:hidden">
         <ButtonLink href="/admin/students/new" kind="primary" className="flex-1">
           <Icon name="plus" size={18} strokeWidth={2.4} />
@@ -69,7 +72,7 @@ export default function AdminHome() {
           <ul>
             {due.slice(0, 6).map(({ s, st }) => (
               <li key={s.id} className="flex items-center gap-3 border-b border-line py-2.5 last:border-0">
-                <Avatar name={s.name} />
+                <Avatar name={s.name} photo={s.photoUrl} />
                 <Link href={`/admin/student?id=${s.id}`} className="flex min-w-0 flex-1 flex-col">
                   <span className="truncate text-[15px] font-semibold">{s.name}</span>
                   <span className="truncate text-xs text-muted">{batchLabel(db, s, lang)} · {inr(s.monthlyFee)}</span>

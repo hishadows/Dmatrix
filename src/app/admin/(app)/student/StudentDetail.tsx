@@ -92,7 +92,7 @@ export default function StudentDetail() {
         <div className="flex min-w-0 flex-col gap-5">
           <Card>
             <div className="flex items-center gap-3.5">
-              <Avatar name={s.name} size={56} gold />
+              <Avatar name={s.name} size={56} gold photo={s.photoUrl} />
               <div className="min-w-0">
                 <p className="truncate text-[19px] font-bold">{s.name}</p>
                 <p className="text-[13px] text-muted">{prettyPhone(s.phone)}{s.parentName ? ` · ${s.parentName}` : ""}</p>

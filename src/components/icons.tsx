@@ -44,6 +44,12 @@ const paths = {
   trash: <path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13" />,
   x: <path d="M6 6l12 12M18 6 6 18" />,
   play: <path d="M8 5v14l11-7z" />,
+  qr: (
+    <>
+      <path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4z" />
+      <path d="M14 14h2v2h-2zM18 14h2M14 18h2M18 18h2v2M16 16h2v2" />
+    </>
+  ),
 } as const;
 
 export type IconName = keyof typeof paths;

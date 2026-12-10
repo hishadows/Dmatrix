@@ -73,7 +73,7 @@ export default function FeesPage() {
             {shown.map(({ s, st }) => (
               <li key={s.id} className="border-b border-line py-3 last:border-0">
                 <div className="flex flex-wrap items-center gap-3">
-                  <Avatar name={s.name} />
+                  <Avatar name={s.name} photo={s.photoUrl} />
                   <Link href={`/admin/student?id=${s.id}`} className="min-w-0 flex-[1_1_160px]">
                     <p className="truncate text-[15px] font-semibold">{s.name}</p>
                     <p className="truncate text-xs text-muted">
