@@ -149,7 +149,7 @@ export function LangToggle({ className }: { className?: string }) {
 
 /** The DMatrix logo on a transparent background. `size` is the height in pixels; width follows the logo's shape. */
 export function Logo({ size = 48, className }: { size?: number; className?: string }) {
-  const width = Math.round((size * 480) / 204);
+  const width = Math.round((size * 757) / 271);
   // eslint-disable-next-line @next/next/no-img-element -- small static logo, no optimisation needed
   return <img src="/logo-mark.png" alt="DMatrix Dance Academy" width={width} height={size} className={cx("shrink-0 object-contain", className)} style={{ width, height: size }} />;
 }
