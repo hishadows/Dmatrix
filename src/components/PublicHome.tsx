@@ -7,28 +7,43 @@ import { useStore } from "@/lib/store";
 import { daysLabel, inr, normalizePhone, telLink, time12, waLink } from "@/lib/utils";
 import { Icon } from "./icons";
 import { MediaTile } from "./MediaTile";
-import { Button, ButtonLink, ExtLink, Field, LangToggle, Logo, cx, inputCls } from "./ui";
+import { Button, ExtLink, Field, LangToggle, Logo, cx, inputCls } from "./ui";
 
 const wrap = "px-4 sm:px-8 lg:px-14";
 
 export default function PublicHome() {
   const { lang, tx } = useLang();
-  const { db, addLead } = useStore();
+  const { db } = useStore();
   const gu = lang === "gu";
   const st = db.settings;
-  const interests = [...db.programs.map((p) => p.name.en), "School trip or event"];
-  const [join, setJoin] = useState({ name: "", phone: "", interest: interests[0] });
+  const interests = [...db.programs.map((p) => p.name.en), "School trip or event", "Something else"];
+  const [join, setJoin] = useState({ name: "", phone: "", interest: interests[0], msg: "" });
   const [event, setEvent] = useState({ name: "", phone: "", details: "" });
   const [sent, setSent] = useState<"join" | "event" | null>(null);
   const [err, setErr] = useState<"join" | "event" | null>(null);
 
+  // Nothing is saved in the app: every form opens Mom's WhatsApp with a ready-to-send message.
+  const hello = waLink(st.studioPhone, "Hi DMatrix! I'd like to know more about your classes.");
+  function openWa(text: string) {
+    const url = waLink(st.studioPhone, text);
+    const w = window.open(url, "_blank");
+    if (w) w.opener = null;
+    else window.location.href = url;
+  }
   function submitJoin(e: React.FormEvent) {
     e.preventDefault();
     const phone = normalizePhone(join.phone);
     if (!join.name.trim() || phone.length < 12) return setErr("join");
     setErr(null);
-    addLead({ name: join.name.trim(), phone, interest: join.interest, source: "website" });
-    window.open(waLink(st.studioPhone, `Hi DMatrix, I'm ${join.name.trim()}. I'd like to join ${join.interest}. My number: +${phone}`), "_blank", "noopener");
+    openWa(
+      [
+        "Hi DMatrix! 🙏",
+        `Name: ${join.name.trim()}`,
+        `Number: +${phone}`,
+        `Interested in: ${join.interest}`,
+        join.msg.trim() && `Message: ${join.msg.trim()}`,
+      ].filter(Boolean).join("\n"),
+    );
     setSent("join");
   }
   function submitEvent(e: React.FormEvent) {
@@ -36,8 +51,15 @@ export default function PublicHome() {
     const phone = normalizePhone(event.phone);
     if (!event.name.trim() || phone.length < 12) return setErr("event");
     setErr(null);
-    addLead({ name: event.name.trim(), phone, interest: "Event or trip", source: "event", note: event.details.trim() || undefined });
-    window.open(waLink(st.studioPhone, `Hi DMatrix, I'm ${event.name.trim()}. I'd like to plan an event or trip: ${event.details.trim()}`), "_blank", "noopener");
+    openWa(
+      [
+        "Hi DMatrix! 🙏",
+        `Name: ${event.name.trim()}`,
+        `Number: +${phone}`,
+        "Interested in: School trip or event",
+        event.details.trim() && `Details: ${event.details.trim()}`,
+      ].filter(Boolean).join("\n"),
+    );
     setSent("event");
   }
 
@@ -60,6 +82,7 @@ export default function PublicHome() {
         </nav>
         <div className="flex items-center gap-2">
           <LangToggle />
+          <a href={hello} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-wa px-3.5 font-extrabold text-ink"><Icon name="wa" size={18} strokeWidth={2.2} />{gu ? "સંપર્ક" : "Contact"}</a>
           <a href="#join" className="hidden min-h-11 items-center rounded-xl bg-gold px-4 font-extrabold text-ink md:inline-flex">{gu ? "પરિવારમાં જોડાઓ" : "Join the family"}</a>
         </div>
       </header>
@@ -77,6 +100,7 @@ export default function PublicHome() {
           </p>
           <div className="flex flex-wrap gap-2.5">
             <a href="#join" className="inline-flex min-h-13 items-center rounded-xl bg-gold px-6 font-extrabold text-ink">{gu ? "ફ્રી ટ્રાયલ બુક કરો" : "Book a free trial"}</a>
+            <a href={hello} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-13 items-center gap-2 rounded-xl bg-wa px-5 font-extrabold text-ink"><Icon name="wa" size={18} strokeWidth={2.2} />{gu ? "WhatsApp પર વાત કરો" : "Chat on WhatsApp"}</a>
             <a href="#moments" className="inline-flex min-h-13 items-center rounded-xl border border-line-2 bg-ink/60 px-5 font-bold">{gu ? "અમારી યાદો જુઓ" : "Watch our moments"}</a>
           </div>
         </div>
@@ -154,17 +178,17 @@ export default function PublicHome() {
           <input aria-label={gu ? "તમારું નામ" : "Your name"} placeholder={gu ? "તમારું નામ" : "Your name"} value={event.name} onChange={(e) => setEvent({ ...event, name: e.target.value })} className={cx(inputCls, "border-white bg-white text-ink placeholder:text-zinc-500")} />
           <input aria-label="WhatsApp" placeholder={gu ? "WhatsApp નંબર" : "WhatsApp number"} inputMode="tel" value={event.phone} onChange={(e) => setEvent({ ...event, phone: e.target.value })} className={cx(inputCls, "border-white bg-white text-ink placeholder:text-zinc-500")} />
           <input aria-label={gu ? "વિગત" : "Details"} placeholder={gu ? "શું, ક્યારે, ક્યાં?" : "What, when and where?"} value={event.details} onChange={(e) => setEvent({ ...event, details: e.target.value })} className={cx(inputCls, "border-white bg-white text-ink placeholder:text-zinc-500")} />
-          <Button kind="dark" type="submit" className="min-h-12">{gu ? "પ્લાન કરો" : "Plan with us"}</Button>
+          <Button kind="dark" type="submit" className="min-h-12"><Icon name="wa" size={16} strokeWidth={2.2} />{gu ? "WhatsApp પર મોકલો" : "Send on WhatsApp"}</Button>
           {err === "event" && <p role="alert" className="text-sm font-semibold md:col-span-4">{gu ? "નામ અને 10 અંકનો નંબર લખો." : "Please add your name and a 10-digit number."}</p>}
-          {sent === "event" && <p role="status" className="text-sm font-semibold md:col-span-4">{gu ? "આભાર! અમે WhatsApp પર જવાબ આપીશું." : "Thank you! We'll reply on WhatsApp."}</p>}
+          {sent === "event" && <p role="status" className="text-sm font-semibold md:col-span-4">{gu ? "WhatsApp ખુલ્યું? ત્યાં મોકલો દબાવો." : "WhatsApp opened? Press send there and we'll reply soon."}</p>}
         </form>
       </section>
 
       {/* Join + Visit */}
       <section className={cx("grid items-start gap-5 py-10 md:grid-cols-2", wrap)}>
         <form id="join" onSubmit={submitJoin} className="flex scroll-mt-6 flex-col gap-3.5 rounded-2xl border border-line bg-panel p-5">
-          <h2 className="font-display text-[28px] font-extrabold">{gu ? "DMatrix પરિવારમાં જોડાઓ" : "Join the DMatrix family"}</h2>
-          <p className="text-sm text-muted">{gu ? "તમારો નંબર આપો. અમે WhatsApp પર સંપર્ક કરીશું." : "Leave your number. We will message you on WhatsApp."}</p>
+          <h2 className="font-display text-[28px] font-extrabold">{gu ? "અમારો સંપર્ક કરો" : "Contact us"}</h2>
+          <p className="text-sm text-muted">{gu ? "ફોર્મ ભરો, WhatsApp તૈયાર મેસેજ સાથે ખુલશે. ફક્ત મોકલો દબાવો." : "Fill this in and WhatsApp opens with your message ready. Just press send."}</p>
           <Field label={gu ? "નામ" : "Name"}><input className={inputCls} value={join.name} onChange={(e) => setJoin({ ...join, name: e.target.value })} placeholder={gu ? "તમારું નામ" : "Your name"} autoComplete="name" /></Field>
           <Field label={gu ? "WhatsApp નંબર" : "WhatsApp number"}><input className={inputCls} value={join.phone} onChange={(e) => setJoin({ ...join, phone: e.target.value })} inputMode="tel" placeholder="98XXX XXXXX" autoComplete="tel" /></Field>
           <Field label={gu ? "મને રસ છે" : "I'm interested in"}>
@@ -175,9 +199,10 @@ export default function PublicHome() {
               })}
             </select>
           </Field>
-          <Button kind="primary" type="submit" className="min-h-13">{gu ? "મોકલો" : "Send"}</Button>
+          <Field label={gu ? "મેસેજ (વૈકલ્પિક)" : "Message (optional)"}><textarea className={cx(inputCls, "min-h-20 py-2.5")} value={join.msg} onChange={(e) => setJoin({ ...join, msg: e.target.value })} placeholder={gu ? "ઉંમર, સમય, પ્રશ્ન..." : "Age, preferred time, any question..."} /></Field>
+          <button type="submit" className="inline-flex min-h-13 items-center justify-center gap-2 rounded-xl bg-wa px-5 text-[17px] font-extrabold text-ink"><Icon name="wa" size={20} strokeWidth={2.2} />{gu ? "WhatsApp પર મોકલો" : "Send on WhatsApp"}</button>
           {err === "join" && <p role="alert" className="text-sm font-semibold text-[#ff8fa3]">{gu ? "નામ અને 10 અંકનો નંબર લખો." : "Please add your name and a 10-digit number."}</p>}
-          {sent === "join" && <p role="status" className="text-sm font-semibold text-[#6ee7b7]">{gu ? "આભાર! અમે જલ્દી સંપર્ક કરીશું." : "Thank you! We'll be in touch soon."}</p>}
+          {sent === "join" && <p role="status" className="text-sm font-semibold text-[#6ee7b7]">{gu ? "WhatsApp ખુલ્યું? ત્યાં મોકલો દબાવો." : "WhatsApp opened? Press send there and we'll reply soon."}</p>}
         </form>
         <div id="visit" className="flex flex-col gap-3.5 rounded-2xl border border-line bg-panel p-5">
           <h2 className="font-display text-[28px] font-extrabold">{gu ? "મુલાકાત લો" : "Visit us"}</h2>
@@ -203,10 +228,10 @@ export default function PublicHome() {
       </footer>
 
       <nav aria-label="Quick contact" className="fixed inset-x-0 bottom-0 z-40 flex gap-2 bg-ink/95 px-3 pb-[max(14px,env(safe-area-inset-bottom))] pt-2.5 md:hidden">
-        <ExtLink kind="wa" href={waLink(st.studioPhone)} className="flex-1 rounded-xl"><Icon name="wa" size={16} strokeWidth={2.2} />WhatsApp</ExtLink>
-        <a href={telLink(st.studioPhone)} className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-xl border border-line-2 bg-panel font-bold"><Icon name="phone" size={16} />{gu ? "કૉલ" : "Call"}</a>
-        <ButtonLink href="#join" kind="primary" className="flex-1">{gu ? "જોડાઓ" : "Join"}</ButtonLink>
+        <ExtLink kind="wa" href={hello} className="min-h-12 flex-[2] rounded-xl text-[16px]"><Icon name="wa" size={18} strokeWidth={2.2} />{gu ? "WhatsApp પર સંપર્ક" : "Contact on WhatsApp"}</ExtLink>
+        <a href={telLink(st.studioPhone)} aria-label={gu ? "કૉલ" : "Call"} className="inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-xl border border-line-2 bg-panel font-bold"><Icon name="phone" size={16} />{gu ? "કૉલ" : "Call"}</a>
       </nav>
+      <a href={hello} target="_blank" rel="noopener noreferrer" aria-label={gu ? "WhatsApp પર સંપર્ક" : "Contact on WhatsApp"} className="fixed bottom-6 right-6 z-40 hidden items-center gap-2 rounded-full bg-wa px-5 py-3.5 font-extrabold text-ink shadow-lg shadow-black/40 md:inline-flex"><Icon name="wa" size={20} strokeWidth={2.2} />{gu ? "WhatsApp પર સંપર્ક" : "Contact on WhatsApp"}</a>
     </div>
   );
 }
