@@ -34,10 +34,11 @@ export class Beat {
 
   private ensure() {
     if (this.ctx) return this.ctx;
-    // iOS 16.4+: "ambient" makes Safari respect the silent switch.
+    // iOS 16.4+: "playback" lets the music play even when the phone's silent switch is on
+    // (the visitor tapped to start it). The default would mute it in silent mode.
     try {
       const nav = navigator as AudioSessionNav;
-      if (nav.audioSession) nav.audioSession.type = "ambient";
+      if (nav.audioSession) nav.audioSession.type = "playback";
     } catch {}
     const Ctx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
     const ctx = new Ctx();
@@ -56,19 +57,31 @@ export class Beat {
     return ctx;
   }
 
-  /** Call from inside a tap handler. */
-  async start() {
+  /** Call from inside a tap handler. Everything that unlocks audio happens synchronously here. */
+  start() {
     const ctx = this.ensure();
-    if (ctx.state !== "running") await ctx.resume();
-    if (this.playing) return;
-    this.playing = true;
-    this.step = 0;
-    this.nextTime = ctx.currentTime + 0.06;
-    const g = this.master!.gain;
-    g.cancelScheduledValues(ctx.currentTime);
-    g.setValueAtTime(g.value, ctx.currentTime);
-    g.linearRampToValueAtTime(0.55, ctx.currentTime + 0.8);
-    this.timer = window.setInterval(() => this.schedule(), 25);
+    // Older iOS only unlocks audio after something plays inside the tap: play one silent sample.
+    try {
+      const src = ctx.createBufferSource();
+      src.buffer = ctx.createBuffer(1, 1, 22050);
+      src.connect(ctx.destination);
+      src.start(0);
+    } catch {}
+    const resumed = ctx.state === "running" ? Promise.resolve() : ctx.resume();
+    if (!this.playing) {
+      this.playing = true;
+      this.step = 0;
+      this.nextTime = ctx.currentTime + 0.06;
+      const g = this.master!.gain;
+      g.cancelScheduledValues(ctx.currentTime);
+      g.setValueAtTime(0.0001, ctx.currentTime);
+      g.linearRampToValueAtTime(1, ctx.currentTime + 0.6);
+      this.timer = window.setInterval(() => this.schedule(), 25);
+    }
+    // When the context really starts, restart the clock so the first notes aren't in the past.
+    resumed.then(() => {
+      if (this.playing && this.nextTime < ctx.currentTime) this.nextTime = ctx.currentTime + 0.05;
+    }).catch(() => {});
   }
 
   stop() {
@@ -103,6 +116,8 @@ export class Beat {
 
   private schedule() {
     const ctx = this.ctx!;
+    if (ctx.state !== "running") return;
+    if (this.nextTime < ctx.currentTime - 0.2) this.nextTime = ctx.currentTime + 0.05; // skip after a stall
     while (this.nextTime < ctx.currentTime + LOOKAHEAD) {
       this.play(this.step, this.nextTime);
       this.nextTime += STEP;

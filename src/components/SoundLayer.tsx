@@ -25,10 +25,17 @@ export function SoundLayer({ gu }: { gu: boolean }) {
     if (!wantsOn || on) return;
     const go = () => {
       beat.current ??= new Beat();
-      beat.current.start().then(() => setOn(true)).catch(() => {});
+      beat.current.start();
+      setOn(true);
     };
-    window.addEventListener("pointerdown", go, { once: true });
-    return () => window.removeEventListener("pointerdown", go);
+    // iPhones only unlock audio on a finished tap (touchend/click), not on touch start.
+    const opts = { once: true } as const;
+    window.addEventListener("touchend", go, opts);
+    window.addEventListener("click", go, opts);
+    return () => {
+      window.removeEventListener("touchend", go);
+      window.removeEventListener("click", go);
+    };
   }, [wantsOn, on]);
 
   // Tap notes while the beat plays: a dhol hit on videos and cards, a little note on anything else.
@@ -49,7 +56,7 @@ export function SoundLayer({ gu }: { gu: boolean }) {
     if (!on) return;
     const vis = () => {
       if (document.hidden) beat.current?.stop();
-      else beat.current?.start().catch(() => {});
+      else beat.current?.start();
     };
     document.addEventListener("visibilitychange", vis);
     return () => document.removeEventListener("visibilitychange", vis);
@@ -57,7 +64,7 @@ export function SoundLayer({ gu }: { gu: boolean }) {
 
   useEffect(() => () => beat.current?.stop(), []);
 
-  const toggle = async () => {
+  const toggle = () => {
     beat.current ??= new Beat();
     if (on) {
       beat.current.stop();
@@ -65,12 +72,10 @@ export function SoundLayer({ gu }: { gu: boolean }) {
       setWantsOn(false);
       try { localStorage.setItem(KEY, "off"); } catch {}
     } else {
-      try {
-        await beat.current.start();
-        setOn(true);
-        setWantsOn(true);
-        try { localStorage.setItem(KEY, "on"); } catch {}
-      } catch {}
+      beat.current.start();
+      setOn(true);
+      setWantsOn(true);
+      try { localStorage.setItem(KEY, "on"); } catch {}
     }
   };
 
