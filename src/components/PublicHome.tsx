@@ -4,6 +4,7 @@ import { useState } from "react";
 import { EVENTS, HERO, MOMENTS, PROGRAM_MEDIA } from "@/lib/media";
 import { useLang } from "@/lib/i18n";
 import { useStore } from "@/lib/store";
+import { PROGRAM_PAGES } from "@/lib/seo";
 import { daysLabel, inr, normalizePhone, planSaving, telLink, time12, waLink } from "@/lib/utils";
 import { Icon } from "./icons";
 import { HeroVideo, MediaTile } from "./MediaTile";
@@ -251,7 +252,10 @@ export default function PublicHome() {
         </div>
       </section>
 
-      <footer className={cx("flex flex-wrap justify-between gap-2 border-t border-[#1f1f23] py-5 text-[13px] text-muted", wrap)}>
+      <nav aria-label={gu ? "પાટણમાં ક્લાસ" : "Classes in Patan"} className={cx("flex flex-wrap gap-x-4 gap-y-1.5 border-t border-[#1f1f23] pt-5 text-[13px] text-muted", wrap)}>
+        {PROGRAM_PAGES.map((p) => <Link key={p.slug} href={`/${p.slug}`} className="hover:text-gold">{gu ? p.gu.title : p.h1}</Link>)}
+      </nav>
+      <footer className={cx("flex flex-wrap justify-between gap-2 py-5 text-[13px] text-muted", wrap)}>
         <span>© {st.studioName}, Patan</span>
         <span className="text-[11px] text-muted/70">Tap sound samples: <a href="https://github.com/gleitz/midi-js-soundfonts" className="underline">FluidR3 GM</a>, <a href="https://creativecommons.org/licenses/by/3.0/" className="underline">CC BY 3.0</a></span>
         <Link href="/admin/login" className="text-gold">{gu ? "એડમિન લૉગિન" : "Admin login"}</Link>
