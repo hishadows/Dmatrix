@@ -12,6 +12,8 @@ import { SoundLayer } from "./SoundLayer";
 import { Button, ExtLink, Field, LangToggle, Logo, cx, inputCls } from "./ui";
 
 const wrap = "px-4 sm:px-8 lg:px-14";
+/** Program id -> its search landing page. */
+const SLUG: Record<string, string> = { aerobics: "aerobics-classes-patan", yoga: "yoga-classes-patan", dance: "dance-classes-patan", wedding: "wedding-choreography-patan" };
 
 export default function PublicHome() {
   const { lang, tx } = useLang();
@@ -156,7 +158,7 @@ export default function PublicHome() {
               <article key={p.id} className="flex flex-col gap-3 rounded-2xl border border-line bg-panel p-4">
                 <div className="aspect-[4/3] overflow-hidden rounded-xl"><MediaTile media={PROGRAM_MEDIA[p.id]} label={tx(p.name)} /></div>
                 <div>
-                  <h3 className="text-[19px] font-bold">{tx(p.name)}</h3>
+                  <h3 className="text-[19px] font-bold">{SLUG[p.id] ? <Link href={`/${SLUG[p.id]}`} className="hover:text-gold">{tx(p.name)}</Link> : tx(p.name)}</h3>
                   {!gu && <p className="font-gu text-[15px] font-semibold text-gold">{p.name.gu}</p>}
                 </div>
                 <p className="text-sm leading-relaxed text-muted">{tx(p.desc)}</p>
@@ -176,6 +178,7 @@ export default function PublicHome() {
                 )}
                 <div className={cx("flex items-center justify-between gap-2 pt-1", !plan && "mt-auto")}>
                   <span className="text-[13px] text-soft">{Number.isFinite(minFee) ? `${gu ? "થી" : "From"} ${inr(minFee)}/${gu ? "મહિનો" : "mo"}` : ""}</span>
+                  {SLUG[p.id] && <Link href={`/${SLUG[p.id]}`} className="text-sm font-bold text-soft underline decoration-gold underline-offset-4 hover:text-gold">{gu ? "વધુ જાણો" : "Details"}</Link>}
                   <a href="#join" className="text-sm font-bold text-gold" onClick={() => setJoin((j) => ({ ...j, interest: p.name.en }))}>
                     {p.id === "wedding" ? (gu ? "પૂછપરછ" : "Enquire") : gu ? "ફ્રી ટ્રાયલ" : "Free trial"}
                   </a>
@@ -184,6 +187,13 @@ export default function PublicHome() {
             );
           })}
         </div>
+        <Link href="/garba-class-patan" className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-gold/60 bg-gold/10 px-5 py-4 hover:bg-gold/20">
+          <span>
+            <span className="block text-[19px] font-bold">{gu ? "ખેલૈયા ગરબા ક્લાસ" : "Khelaiya Garba Class"}</span>
+            <span className="block text-sm text-muted">{gu ? "બાળકો અને મોટાઓ માટે ગરબા અને દાંડિયા રાસ" : "Garba and Dandiya Raas for kids and adults"}</span>
+          </span>
+          <span className="text-sm font-extrabold text-gold">{gu ? "ગરબા ક્લાસ જુઓ →" : "See Garba classes →"}</span>
+        </Link>
       </section>
 
       {/* Camps and events */}
@@ -252,7 +262,8 @@ export default function PublicHome() {
         </div>
       </section>
 
-      <nav aria-label={gu ? "પાટણમાં ક્લાસ" : "Classes in Patan"} className={cx("flex flex-wrap gap-x-4 gap-y-1.5 border-t border-[#1f1f23] pt-5 text-[13px] text-muted", wrap)}>
+      <nav aria-label={gu ? "પાટણમાં ક્લાસ" : "Classes in Patan"} className={cx("flex flex-wrap items-center gap-x-4 gap-y-1.5 border-t border-[#1f1f23] pt-5 text-[14px] font-semibold text-soft", wrap)}>
+        <span className="text-xs font-bold uppercase tracking-[2px] text-gold">{gu ? "પાટણમાં ક્લાસ" : "Classes in Patan"}</span>
         {PROGRAM_PAGES.map((p) => <Link key={p.slug} href={`/${p.slug}`} className="hover:text-gold">{gu ? p.gu.title : p.h1}</Link>)}
       </nav>
       <footer className={cx("flex flex-wrap justify-between gap-2 py-5 text-[13px] text-muted", wrap)}>
